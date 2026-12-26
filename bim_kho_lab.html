@@ -88,14 +88,15 @@
     background:rgba(9,14,27,0.85);border-bottom:1px solid var(--line2);font-size:11px;color:#cbd5e1;
   }
 
-  /* Mobile Section Switcher (inside sticky topbar, never overlaps) */
+  /* Mobile Section Switcher (grid 3 cols inside 390px without clipping) */
   .mob-nav{
-    display:none;gap:5px;padding:7px 10px;background:rgba(10,16,32,0.98);
-    border-top:1px solid var(--line);overflow-x:auto;
+    display:none;gap:5px;padding:7px 8px;background:rgba(10,16,32,0.98);
+    border-top:1px solid var(--line);
   }
   .mob-tab{
-    flex:0 0 auto;padding:6px 10px;border-radius:9px;border:1px solid var(--line);
-    background:#0f1930;font-size:11.5px;font-weight:700;color:#cbd5e1;cursor:pointer;
+    padding:6px 4px;border-radius:9px;border:1px solid var(--line);
+    background:#0f1930;font-size:11px;font-weight:700;color:#cbd5e1;cursor:pointer;
+    text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .mob-tab.active{background:#0284c7;border-color:#bae6fd;color:#fff}
 
@@ -223,7 +224,8 @@
     .dock-right{grid-column:1 / -1}
   }
   @media(max-width:760px){
-    .mob-nav{display:flex}
+    .topbar{position:static}
+    .mob-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
     .workbench{grid-template-columns:1fr;padding:8px 8px 36px}
     .vp-stage{height:340px}
     .dock-left,.dock-right,.viewport-card{display:none}
@@ -270,9 +272,9 @@
 
   <!-- MOBILE VIEW SWITCHER (390px) -->
   <nav class="mob-nav" aria-label="Chuyển vùng trên điện thoại">
-    <button class="mob-tab active" data-mob="view" onclick="setMobView('view')">🧊 Khung BIM 3D</button>
-    <button class="mob-tab" data-mob="layers" onclick="setMobView('layers')">🗂️ Lớp &amp; Bộ lọc</button>
-    <button class="mob-tab" data-mob="ai" onclick="setMobView('ai')">🤖 Thuộc tính &amp; 4 Máy AI</button>
+    <button class="mob-tab active" data-mob="view" onclick="setMobView('view')">🧊 Khung 3D</button>
+    <button class="mob-tab" data-mob="layers" onclick="setMobView('layers')">🗂️ Lớp &amp; Lọc</button>
+    <button class="mob-tab" data-mob="ai" onclick="setMobView('ai')">🤖 4 Máy AI</button>
   </nav>
 </header>
 
@@ -953,7 +955,7 @@ function render3DBIM(){
     ctx.fillStyle = "#93c5fd";
     for(var a=1;a<=12;a++){
       var ax = (a - 6.5) * 44;
-      var lp = project3D(ax, -108, 0, w, h, cam);
+      var lp = project3D(ax, -122, 0, w, h, cam);
       ctx.fillText("F" + a, lp.x - 8, lp.y + 4);
     }
     var gate = project3D(-278, -60, 0, w, h, cam);
