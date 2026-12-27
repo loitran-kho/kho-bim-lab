@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Phòng Công Trình Sư AI &amp; BIM 4D · kho-bim-lab (Mô Phỏng)</title>
+<style>
+  :root{
+    --bg:#050811;
+    --panel:rgba(12,19,36,0.93);
+    --card:#0a1224;
+    --line:rgba(56,189,248,0.24);
+    --line2:rgba(148,163,184,0.18);
+    --cyan:#38bdf8;
+    --aqua:#2dd4bf;
+    --green:#34d399;
+    --amber:#fbbf24;
+    --orange:#fb923c;
+    --rose:#fb7185;
+    --violet:#a78bfa;
+    --text:#eef6ff;
+    --muted:#94a3b8;
+  }
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;padding:0;min-height:100vh;
+    background:radial-gradient(circle at 50% 0%,#101f44 0%,var(--bg) 72%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  button,input,select,textarea{font-family:inherit;color:inherit}
+  code{background:rgba(56,189,248,0.13);padding:1px 5px;border-radius:5px;font-size:11.5px;color:#bae6fd}
+
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    background:rgba(7,11,22,0.96);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .warn-strip{
+    background:linear-gradient(90deg,rgba(124,58,237,0.3),rgba(244,63,94,0.26),rgba(124,58,237,0.3));
+    border-bottom:1px solid rgba(167,139,250,0.48);
+    padding:5px 12px;font-size:11.5px;font-weight:700;color:#f5f3ff;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  }
+  .warn-pill{
+    display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;
+    background:rgba(244,63,94,0.32);border:1px solid rgba(251,113,133,0.72);color:#ffe4e6;font-size:10.5px;
+  }
+  .ribbon{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;
+  }
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand-ico{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:18px;
+    background:linear-gradient(135deg,#0284c7,#7c3aed);border:1px solid #7dd3fc;
+  }
+  .brand h1{margin:0;font-size:15px;font-weight:800;color:#f0f9ff}
+  .brand .sub{font-size:11px;color:var(--muted);margin-top:1px}
+  .ribbon-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:6px 10px;border-radius:9px;border:1px solid var(--line);
+    background:#101a32;color:#f1f5f9;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--cyan);background:#16264a}
+  .btn.pri{background:linear-gradient(135deg,#0369a1,#0284c7);border-color:#7dd3fc;color:#fff}
+  .btn.vio{background:linear-gradient(135deg,#5b21b6,#7c3aed);border-color:#ddd6fe;color:#fff}
+  .btn.grn{background:linear-gradient(135deg,#047857,#059669);border-color:#6ee7b7;color:#fff}
+  .btn.amb{background:rgba(180,83,9,0.44);border-color:#fcd34d;color:#fef3c7}
+  .btn.rose{background:rgba(190,18,60,0.42);border-color:#fda4af;color:#ffe4e6}
+  .btn.sm{padding:4px 8px;font-size:11px;border-radius:7px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid transparent}
+  .tag.ok{background:rgba(16,185,129,0.18);border-color:rgba(52,211,153,0.5);color:#a7f3d0}
+  .tag.warn{background:rgba(251,191,36,0.18);border-color:rgba(251,191,36,0.5);color:#fde68a}
+  .tag.bad{background:rgba(244,63,94,0.22);border-color:rgba(251,113,133,0.62);color:#fecdd3}
+  .tag.sim{background:rgba(167,139,250,0.18);border-color:rgba(167,139,250,0.55);color:#ddd6fe}
+
+  /* Mobile 3-col tab strip */
+  .mob-nav{
+    display:none;gap:5px;padding:7px 8px;background:rgba(10,16,32,0.98);border-top:1px solid var(--line);
+  }
+  .mob-tab{
+    padding:6px 4px;border-radius:9px;border:1px solid var(--line);background:#0f1930;
+    font-size:11px;font-weight:700;color:#cbd5e1;cursor:pointer;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .mob-tab.active{background:#0284c7;border-color:#bae6fd;color:#fff}
+
+  /* 3-Column Architect Workbench */
+  .workbench{
+    display:grid;grid-template-columns:280px minmax(0,1fr) 410px;
+    gap:10px;padding:10px;max-width:1680px;margin:0 auto;align-items:start;
+  }
+  .dock{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .panel-title{
+    font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.35px;
+    color:#7dd3fc;display:flex;justify-content:space-between;align-items:center;
+    padding-bottom:6px;border-bottom:1px solid var(--line2);
+  }
+  .subcard{background:rgba(8,14,29,0.88);border:1px solid var(--line2);border-radius:11px;padding:9px}
+
+  .field-row{margin-bottom:8px}
+  .field-row:last-child{margin-bottom:0}
+  .field-lbl{display:flex;justify-content:space-between;font-size:11.5px;color:#cbd5e1;font-weight:700;margin-bottom:3px}
+  .sel,input[type=range]{width:100%}
+  .sel{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#081020;color:#f8fafc;font-size:12px;font-weight:600}
+
+  .layer-list{display:flex;flex-direction:column;gap:5px}
+  .layer-row{
+    display:flex;align-items:center;justify-content:space-between;gap:7px;padding:6px 8px;
+    border-radius:8px;border:1px solid rgba(148,163,184,0.16);background:#0b1326;cursor:pointer;font-size:12px;
+  }
+  .layer-row.on{border-color:rgba(56,189,248,0.45);background:rgba(14,34,68,0.55)}
+  .layer-left{display:flex;align-items:center;gap:7px}
+  .dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+  /* Center Viewport + 4D Timeline Bar */
+  .viewport-card{
+    background:var(--panel);border:1px solid rgba(56,189,248,0.4);border-radius:14px;overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  .vp-bar{
+    display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:space-between;
+    padding:8px 10px;background:rgba(8,14,28,0.95);border-bottom:1px solid var(--line2);
+  }
+  .vp-stage{
+    position:relative;width:100%;height:480px;background:radial-gradient(circle at 50% 45%,#0e1d3d 0%,#040710 82%);
+    touch-action:none;cursor:grab;overflow:hidden;
+  }
+  .vp-stage:active{cursor:grabbing}
+  canvas#archCanvas{display:block;width:100%;height:100%}
+  .vp-hud{
+    position:absolute;top:8px;left:8px;right:8px;pointer-events:none;
+    display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;
+  }
+  .vp-badge{
+    pointer-events:auto;padding:6px 9px;border-radius:9px;background:rgba(6,11,23,0.88);
+    border:1px solid rgba(56,189,248,0.35);font-size:11.5px;color:#e0f2fe;line-height:1.4;
+  }
+  .timeline-4d{
+    padding:9px 11px;background:rgba(13,22,45,0.96);border-top:1px solid var(--line2);
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .phase-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .pbtn{
+    padding:6px 5px;border-radius:8px;border:1px solid var(--line2);background:#0a1225;
+    font-size:11px;font-weight:700;cursor:pointer;text-align:center;color:#cbd5e1;
+  }
+  .pbtn.active{background:linear-gradient(135deg,#0284c7,#6d28d9);border-color:#bae6fd;color:#fff}
+
+  /* Right Dock Tabs */
+  .right-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .rtab{
+    padding:7px 5px;border-radius:9px;border:1px solid var(--line2);background:#0a1224;
+    font-size:11px;font-weight:800;text-align:center;cursor:pointer;color:#cbd5e1;
+  }
+  .rtab.active{background:linear-gradient(135deg,#0369a1,#6d28d9);border-color:#bae6fd;color:#fff}
+  .rpane{display:none}
+  .rpane.active{display:flex;flex-direction:column;gap:9px}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .kpi{background:#0b1326;border:1px solid var(--line2);border-radius:9px;padding:7px 9px}
+  .kpi .k{font-size:10.5px;color:var(--muted)}
+  .kpi .v{font-size:15.5px;font-weight:800;margin-top:2px}
+  .kpi .d{font-size:10.5px;color:#93c5fd;margin-top:2px}
+
+  .log-box{
+    background:#060b18;border:1px solid rgba(56,189,248,0.28);border-radius:9px;padding:8px;
+    font-size:11.5px;line-height:1.45;color:#bae6fd;max-height:170px;overflow:auto;
+  }
+  textarea.csv-in{
+    width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:#050914;
+    color:#a7f3d0;font-size:11px;line-height:1.4;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;
+  }
+  .sop-card{
+    background:#0c152b;border:1px solid rgba(167,139,250,0.34);border-radius:10px;
+    padding:8px 10px;font-size:12px;line-height:1.45;
+  }
+  .sop-card.approved{border-color:rgba(52,211,153,0.68);background:rgba(6,78,59,0.22)}
+  .sop-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
+
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(2,6,17,0.84);backdrop-filter:blur(5px);
+    z-index:60;display:none;align-items:center;justify-content:center;padding:14px;
+  }
+  .modal-bg.open{display:flex}
+  .modal{
+    max-width:680px;width:100%;max-height:88vh;overflow:auto;
+    background:#0d162c;border:1.5px solid var(--cyan);border-radius:16px;padding:15px;
+  }
+
+  @media(max-width:1180px){
+    .workbench{grid-template-columns:250px minmax(0,1fr)}
+    .dock-right{grid-column:1 / -1}
+  }
+  @media(max-width:760px){
+    .topbar{position:static}
+    .mob-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .workbench{grid-template-columns:1fr;padding:8px 8px 36px}
+    .vp-stage{height:330px}
+    .dock-left,.dock-right,.viewport-card{display:none}
+    .dock-left.mob-show,.dock-right.mob-show,.viewport-card.mob-show{display:flex}
+    .phase-pills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="warn-strip">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="warn-pill">⚠️ MÔ PHỎNG – CHỜ DUYỆT</span>
+      <span>SA BÀN CÔNG TRÌNH SƯ AI · Tính toán tham số &amp; Định lượng giả lập (Cần kỹ sư thật + PCCC thẩm định trước thi công)</span>
+    </div>
+    <span id="archStatusTop" style="color:#a7f3d0">Kiến trúc: Chế độ Kho Kỹ Thuật (Mô phỏng)</span>
+  </div>
+
+  <div class="ribbon">
+    <div class="brand">
+      <div class="brand-ico">📐</div>
+      <div>
+        <h1>Phòng Công Trình Sư AI &amp; BIM 4D · kho-bim-lab</h1>
+        <div class="sub">Thiết kế Từ Đất Trống → Đổ CSV Thật/Mẫu → AI Tự Fix Cấu Trúc &amp; Sinh Quy Trình Tương Thích</div>
+      </div>
+    </div>
+    <div class="ribbon-actions">
+      <a class="btn sm" href="index.html" style="text-decoration:none">← Trang chủ Lab</a>
+      <a class="btn sm" href="bim_kho_lab.html" style="text-decoration:none">🧊 Kho 12 Dãy v1</a>
+      <button class="btn pri" onclick="togglePlay4D()" id="btnPlay4D">▶ Chạy Diễn Họa 4D</button>
+      <button class="btn vio" onclick="switchRightTab('ingest');setMobView('ai')">📥 Đổ Dữ Liệu CSV</button>
+      <button class="btn grn" onclick="toggleHelpModal(true)">🧪 Test Nhanh</button>
+    </div>
+  </div>
+
+  <nav class="mob-nav" aria-label="Chuyển vùng trên điện thoại">
+    <button class="mob-tab active" data-mob="view" onclick="setMobView('view')">🧊 Mô Hình 4D</button>
+    <button class="mob-tab" data-mob="layers" onclick="setMobView('layers')">📐 Thông Số &amp; Lớp</button>
+    <button class="mob-tab" data-mob="ai" onclick="setMobView('ai')">🤖 Đổ Data &amp; Quy Trình</button>
+  </nav>
+</header>
+
+<main class="workbench">
+  <!-- LEFT DOCK: PARAMETRIC GREENFIELD ARCHITECT + BIM LAYERS -->
+  <aside class="dock dock-left" id="dockLeft">
+    <div class="panel-title">
+      <span>📐 Tham Số Xây Dựng Từ Đầu</span>
+      <button class="btn sm pri" onclick="applyPreset('tech')">Reset</button>
+    </div>
+
+    <div class="subcard">
+      <div class="field-row">
+        <label class="field-lbl" for="presetSelect">Mẫu công trình khởi tạo</label>
+        <select class="sel" id="presetSelect" onchange="applyPreset(this.value)">
+          <option value="tech">Kho Kỹ Thuật Hiện Đại (34×18×7m)</option>
+          <option value="factory">Nhà Máy Cơ Khí + Kho Buffer (48×26×9m)</option>
+          <option value="compact">Kho Phụ Tùng Nhanh (24×14×5.5m)</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field-lbl"><span>Chiều dài nền X</span><b id="lblLen">34 m</b></div>
+        <input type="range" id="inLen" min="18" max="60" step="2" value="34" oninput="rebuildFromInputs()">
+      </div>
+      <div class="field-row">
+        <div class="field-lbl"><span>Chiều rộng nền Y</span><b id="lblWid">18 m</b></div>
+        <input type="range" id="inWid" min="12" max="36" step="2" value="18" oninput="rebuildFromInputs()">
+      </div>
+      <div class="field-row">
+        <div class="field-lbl"><span>Chiều cao trần Z</span><b id="lblHei">7.0 m</b></div>
+        <input type="range" id="inHei" min="4.5" max="12" step="0.5" value="7" oninput="rebuildFromInputs()">
+      </div>
+      <div class="field-row">
+        <div class="field-lbl"><span>Số tầng kệ mỗi dãy</span><b id="lblTiers">4 tầng</b></div>
+        <input type="range" id="inTiers" min="3" max="6" step="1" value="4" oninput="rebuildFromInputs()">
+      </div>
+      <div class="field-row">
+        <div class="field-lbl"><span>Lối đi xe / thợ</span><b id="lblAisle">2.4 m</b></div>
+        <input type="range" id="inAisle" min="1.4" max="3.8" step="0.2" value="2.4" oninput="rebuildFromInputs()">
+      </div>
+      <div class="field-row">
+        <div class="field-lbl"><span>Chịu tải sàn (kg/m²)</span><b id="lblSlab">2500</b></div>
+        <input type="range" id="inSlab" min="1500" max="4500" step="250" value="2500" oninput="rebuildFromInputs()">
+      </div>
+      <div class="field-row">
+        <div class="field-lbl"><span>Số cửa Dock Xuất/Nhập</span><b id="lblDocks">2 cửa</b></div>
+        <input type="range" id="inDocks" min="1" max="4" step="1" value="2" oninput="rebuildFromInputs()">
+      </div>
+    </div>
+
+    <div class="panel-title">
+      <span>🗂️ Lớp Kết Cấu BIM (BLT3D)</span>
+      <button class="btn sm" onclick="toggleAllArchLayers(true)">Hiện hết</button>
+    </div>
+    <div class="layer-list" id="archLayersList"></div>
+  </aside>
+
+  <!-- CENTER: 4D INTERACTIVE 3D BIM CANVAS -->
+  <section class="viewport-card mob-show" id="viewportCard">
+    <div class="vp-bar">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        <button class="btn sm pri" onclick="setArchCam('iso')">🧊 3D Nghiêng</button>
+        <button class="btn sm" onclick="setArchCam('top')">🗺️ Tổng Mặt Bằng</button>
+        <button class="btn sm" onclick="setArchCam('side')">📐 Mặt Đứng Cột/Kệ</button>
+        <button class="btn sm" onclick="nudgeArchCam(-0.2,0)">⟲</button>
+        <button class="btn sm" onclick="nudgeArchCam(0.2,0)">⟳</button>
+        <button class="btn sm" onclick="nudgeArchZoom(0.12)">➕</button>
+        <button class="btn sm" onclick="nudgeArchZoom(-0.12)">➖</button>
+      </div>
+      <div id="complianceBadge" class="tag ok">✅ Kết cấu hợp lệ (Mô phỏng)</div>
+    </div>
+
+    <div class="vp-stage" id="archStage">
+      <canvas id="archCanvas"></canvas>
+      <div class="vp-hud">
+        <div class="vp-badge" id="archHudLeft">Đang khởi tạo mô hình BIM từ đất trống...</div>
+        <div class="vp-badge" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe">
+          Kéo xoay 3D · Chọn giai đoạn 4D bên dưới để xem thi công
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-4d">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px">
+        <b style="color:#7dd3fc">⏱️ Diễn Họa 4D Theo Giai Đoạn Triển Khai:</b>
+        <span id="phaseDescText" style="color:#fde68a">Giai đoạn 4/4: Đổ hàng CSV + QR + Vận hành</span>
+      </div>
+      <div class="phase-pills" id="phasePills">
+        <button class="pbtn" data-ph="1" onclick="setPhase4D(1)">1. Móng, Nền &amp; Cột</button>
+        <button class="pbtn" data-ph="2" onclick="setPhase4D(2)">2. Khung Kệ &amp; Dock</button>
+        <button class="pbtn" data-ph="3" onclick="setPhase4D(3)">3. Hệ MEP (PCCC/Gió/Điện)</button>
+        <button class="pbtn active" data-ph="4" onclick="setPhase4D(4)">4. Đổ Hàng &amp; Chạy Thật</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT DOCK: TAKEOFF + CSV DATA INGEST + ADAPTIVE SOP -->
+  <aside class="dock dock-right" id="dockRight">
+    <div class="right-tabs">
+      <button class="rtab active" data-rt="boq" onclick="switchRightTab('boq')">📊 Định Lượng BIM</button>
+      <button class="rtab" data-rt="ingest" onclick="switchRightTab('ingest')">📥 Đổ Data &amp; Fix</button>
+      <button class="rtab" data-rt="sop" onclick="switchRightTab('sop')">⚙️ Quy Trình AI</button>
+    </div>
+
+    <!-- RIGHT TAB 1: QUANTITY TAKEOFF & STRUCTURAL CHECK -->
+    <div class="rpane active" id="rpane-boq">
+      <div class="panel-title">
+        <span>📊 Định Lượng Công Trình (Ước Tính)</span>
+        <span class="tag sim">MÔ PHỎNG</span>
+      </div>
+      <div class="kpi-grid" id="boqKpis"></div>
+
+      <div class="panel-title"><span>🔍 Kiểm Định Kiến Trúc &amp; An Toàn</span></div>
+      <div class="log-box" id="structuralAuditBox"></div>
+
+      <div class="panel-title"><span>🗺️ Phân Khu Tự Quy Hoạch Theo Cửa Dock</span></div>
+      <div class="log-box" id="zoneAllocBox"></div>
+    </div>
+
+    <!-- RIGHT TAB 2: CSV/REAL DATA INGESTION -> AUTO-FIX ARCHITECTURE -->
+    <div class="rpane" id="rpane-ingest">
+      <div class="panel-title">
+        <span>📥 Đổ Dữ Liệu CSV Vào Công Trình</span>
+        <span class="tag sim">Tự phân tích</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">
+        <button class="btn sm pri" onclick="loadCsvSample('tech_csv')">📦 Mẫu Kho KT</button>
+        <button class="btn sm amb" onclick="loadCsvSample('heavy_factory')">🏭 Mẫu Nhà Máy</button>
+        <button class="btn sm rose" onclick="loadCsvSample('overflow_csv')">🚨 Quá Tải 240%</button>
+      </div>
+
+      <div class="subcard">
+        <label class="field-lbl" for="csvInputBox">Dán dữ liệu CSV (SKU, Tên, Nhóm, Kg, Thể tích L, Tần suất, Hóa chất 0/1):</label>
+        <textarea class="csv-in" id="csvInputBox" rows="6"></textarea>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+          <button class="btn pri" style="flex:1" onclick="analyzeIngestedCsv()">🔍 Đổ Dữ Liệu &amp; Chẩn Đoán</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="ingestKpis"></div>
+      <div class="log-box" id="ingestDiffBox">
+        Bấm một nút mẫu CSV hoặc dán dòng dữ liệu của bạn rồi bấm <b>Đổ Dữ Liệu &amp; Chẩn Đoán</b>.
+      </div>
+
+      <button class="btn grn" id="btnFixArch" onclick="autoFixArchitectureAndProcess()" disabled>
+        🤖 Cho AI Tự Fix Kết Cấu Kho + Quy Trình Tương Thích
+      </button>
+    </div>
+
+    <!-- RIGHT TAB 3: AUTO-GENERATED COMPATIBLE SOP & EXPORT BLUEPRINT -->
+    <div class="rpane" id="rpane-sop">
+      <div class="panel-title">
+        <span>⚙️ Quy Trình Tương Thích AI Tự Sinh</span>
+        <span class="tag sim" id="sopModeTag">Theo mô hình</span>
+      </div>
+
+      <div id="sopList" style="display:flex;flex-direction:column;gap:7px"></div>
+
+      <div class="panel-title">
+        <span>📦 Hồ Sơ Công Trình Sư (JSON Blueprint)</span>
+        <button class="btn sm pri" onclick="copyBlueprintJson()">📋 Copy JSON</button>
+      </div>
+      <textarea class="csv-in" id="blueprintJsonBox" rows="5" readonly></textarea>
+    </div>
+  </aside>
+</main>
+
+<!-- QUICK TEST MODAL -->
+<div class="modal-bg" id="helpModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <b style="font-size:16px;color:#7dd3fc">🧪 TEST NHANH · PHÒNG CÔNG TRÌNH SƯ AI &amp; 4D</b>
+      <button class="btn sm rose" onclick="toggleHelpModal(false)">✕ Đóng</button>
+    </div>
+    <div style="font-size:13px;line-height:1.55;color:#e2e8f0">
+      <p><b>1. Thiết kế từ đất trống:</b> Ở cột trái, kéo thử chiều dài <code>34m → 46m</code>, số tầng <code>4 → 5</code>, lối đi <code>2.4m → 2.8m</code> hoặc chọn mẫu <code>Nhà Máy Cơ Khí</code>. Toàn bộ khung 3D, số thép cột, PCCC &amp; bảng Định lượng tự tính lại ngay lập tức.</p>
+      <p><b>2. Diễn họa 4D:</b> Bấm <code>▶ Chạy Diễn Họa 4D</code> (hoặc chọn từng Giai đoạn <code>1 → 4</code> dưới khung 3D) để xem kho dựng từ Móng → Kệ → Hệ MEP → Đổ hàng.</p>
+      <p><b>3. Đổ CSV thực tế &amp; AI Tự Fix:</b> Vào tab <code>📥 Đổ Data &amp; Fix</code> → bấm <code>🚨 Quá Tải 240%</code> → bấm <code>🔍 Đổ Dữ Liệu &amp; Chẩn Đoán</code> → bấm <code>🤖 Cho AI Tự Fix Kết Cấu Kho + Quy Trình Tương Thích</code> → AI tự mở rộng nhà kho, mở lối xe nâng, cách ly hóa chất và viết lại toàn bộ Quy trình ở tab <code>⚙️ Quy Trình AI</code>!</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== 1. BIM ARCHITECTURE LAYERS & PRESETS ====== */
+var ARCH_LAYERS = [
+  {id:"grid", name:"Lưới Trục & Móng Nền", color:"#a78bfa", on:true},
+  {id:"steel", name:"Cột Thép & Dầm Trần", color:"#94a3b8", on:true},
+  {id:"racks", name:"Khung Kệ Tham Số", color:"#fb923c", on:true},
+  {id:"items", name:"Vật Tư Đổ Vào (% Tải)", color:"#34d399", on:true},
+  {id:"flow", name:"Lối Đi & Luồng Dock", color:"#38bdf8", on:true},
+  {id:"mep", name:"MEP: PCCC · Ống Gió · Điện", color:"#2dd4bf", on:true},
+  {id:"doors", name:"Cửa Dock & Lối Thoát Hiểm", color:"#f43f5e", on:true}
+];
+
+var PRESETS = {
+  tech:    {len:34, wid:18, hei:7.0, tiers:4, aisle:2.4, slab:2500, docks:2, label:"Kho Kỹ Thuật Hiện Đại"},
+  factory: {len:48, wid:26, hei:9.0, tiers:5, aisle:3.0, slab:3500, docks:3, label:"Nhà Máy Cơ Khí + Kho Buffer"},
+  compact: {len:24, wid:14, hei:5.5, tiers:3, aisle:1.8, slab:2000, docks:1, label:"Kho Phụ Tùng Nhanh"}
+};
+
+var CSV_SAMPLES = {
+  tech_csv:
+"SKU,Ten,Nhom,Kg,TheTich_L,TanSuat,HoaChat\n" +
+"MAU-QH01,Que han inox 308 (Mau),Han/Co khi,24,68,9.4,0\n" +
+"MAU-VL02,Van dien tu 5/2 (Mau),Khi nen,5,32,9.1,0\n" +
+"MAU-CN03,Co noi nhanh ong 6 R10 (Mau),Khi nen,4,28,9.6,0\n" +
+"MAU-CB05,Cam bien tiem can (Mau),Dien/Sensor,3,24,8.2,0\n" +
+"MAU-BT07,Vong bi cong nghiep (Mau),Co khi,14,48,6.8,0\n" +
+"MAU-HC06,Dung moi tay rua 20L (Mau),Hoa chat,22,82,4.1,1\n" +
+"MAU-DC04,Motor bang tai nho (Mau),Dien/Co,38,94,4.9,0\n" +
+"MAU-ONG8,Cuon ong hoi PU 100m (Mau),Khi nen,11,96,7.4,0",
+
+  heavy_factory:
+"SKU,Ten,Nhom,Kg,TheTich_L,TanSuat,HoaChat\n" +
+"NM-MOTOR,Dong co 7.5kW (Mau),Dien/Co,68,125,6.2,0\n" +
+"NM-BANGR,Bang tai PVC cong nghiep (Mau),Co khi,54,140,5.5,0\n" +
+"NM-DAUBM,Dau boi tron thung 20L (Mau),Hoa chat,21,85,7.3,1\n" +
+"NM-XILAN,Xi lanh khi nen D100 (Mau),Khi nen,16,62,8.7,0\n" +
+"NM-TUDIE,Vo tu dien cong nghiep (Mau),Dien/Sensor,45,138,4.2,0\n" +
+"NM-THEP,Phu kien thep ghe (Mau),Han/Co khi,92,110,6.9,0",
+
+  overflow_csv:
+"SKU,Ten,Nhom,Kg,TheTich_L,TanSuat,HoaChat\n" +
+"QT-01,Lo que han nhap gap (Mau),Han/Co khi,165,155,9.8,0\n" +
+"QT-02,Motor du phong dot xuat (Mau),Dien/Co,140,145,8.4,0\n" +
+"QT-03,Hoa chat ve sinh dot 1 (Mau),Hoa chat,42,108,7.9,1\n" +
+"QT-04,Hoa chat ve sinh dot 2 (Mau),Hoa chat,38,102,7.2,1\n" +
+"QT-05,Van khi nen nhanh x50 (Mau),Khi nen,18,74,9.9,0\n" +
+"QT-06,Co ren 1/8 x200 cai (Mau),Khi nen,15,65,9.5,0\n" +
+"QT-07,Ong hoi cuon lon x30 (Mau),Khi nen,28,132,9.2,0\n" +
+"QT-08,Hop giam toc co khi (Mau),Co khi,185,150,5.8,0\n" +
+"QT-09,Bo nguon PLC 24V (Mau),Dien/Sensor,12,48,8.5,0\n" +
+"QT-10,Cum bom cao ap (Mau),Dien/Co,155,148,6.6,0"
+};
+
+/* Expand each CSV category into realistic multi-lot inventory demand for simulation */
+function parseIngestedCsv(text){
+  var lines = String(text || "").split(/\r?\n/);
+  var parsed = [];
+  var badLines = [];
+  for(var i=0;i<lines.length;i++){
+    var raw = lines[i].trim();
+    if(!raw) continue;
+    var sep = raw.indexOf(";") >= 0 ? ";" : (raw.indexOf("\t") >= 0 ? "\t" : ",");
+    var cols = raw.split(sep).map(function(c){ return c.trim(); });
+    if(i === 0 && (cols[0].toLowerCase() === "sku" || cols[0].toLowerCase().indexOf("ma") === 0)){
+      continue;
+    }
+    if(cols.length < 4){
+      badLines.push({line:i+1, raw:raw});
+      continue;
+    }
+    var kg = parseFloat(cols[3]);
+    var volL = parseFloat(cols[4]);
+    var freq = parseFloat(cols[5]);
+    var haz = cols[6] === "1" || String(cols[6] || "").toLowerCase() === "true" || String(cols[2] || "").toLowerCase().indexOf("hoa chat") >= 0;
+    if(isNaN(kg) || kg <= 0) kg = 12;
+    if(isNaN(volL) || volL <= 0) volL = 45;
+    if(isNaN(freq) || freq < 0) freq = 5.0;
+    parsed.push({
+      sku: cols[0] || ("MAU-" + (i+1)),
+      name: cols[1] || ("Vat tu " + (i+1)),
+      family: cols[2] || "Co khi",
+      kg: kg, volL: volL, freq: freq, hazard: haz
+    });
+  }
+  return { items: parsed, badLines: badLines };
+}
+
+/* ====== 2. GREENFIELD PARAMETRIC GENERATOR + QUANTITY TAKEOFF ====== */
+function generateGreenfieldBIM(params){
+  var len = Math.max(18, Math.min(60, Number(params.len) || 34));
+  var wid = Math.max(12, Math.min(36, Number(params.wid) || 18));
+  var hei = Math.max(4.5, Math.min(12, Number(params.hei) || 7));
+  var tiers = Math.max(3, Math.min(6, Math.round(Number(params.tiers) || 4)));
+  var aisle = Math.max(1.4, Math.min(3.8, Number(params.aisle) || 2.4));
+  var slab = Math.max(1500, Math.min(4500, Number(params.slab) || 2500));
+  var docks = Math.max(1, Math.min(4, Math.round(Number(params.docks) || 2)));
+
+  var dockZoneM = 4.2;
+  var rackDepthM = 1.05;
+  var bayLenM = 2.2;
+  var tierPitchM = 1.35;
+  var mepClearanceM = 1.2;
+
+  /* Physical rack fit along X and Y */
+  var pitchX = rackDepthM * 2 + aisle;
+  var usableLen = Math.max(6, len - dockZoneM - 1.5);
+  var numDoubleRows = Math.max(2, Math.floor(usableLen / pitchX));
+  var usableWid = Math.max(6, wid - 3.6); /* keep perimeter fire corridor 1.8m both ends */
+  var baysPerWing = Math.max(2, Math.floor(usableWid / bayLenM));
+
+  /* Structural constraints check */
+  var requiredHei = tiers * tierPitchM + mepClearanceM;
+  var heightOk = requiredHei <= hei + 0.01;
+  var maxTierKg = Math.round(Math.min(280, slab * 0.11));
+  var rackLoadPerSqm = Math.round((tiers * maxTierKg * 1.15) / (rackDepthM * bayLenM));
+  var slabOk = rackLoadPerSqm <= slab;
+  var egressOk = aisle >= 1.8;
+
+  var warnings = [];
+  if(!heightOk) warnings.push("Trần " + hei + "m thấp hơn mức an toàn " + requiredHei.toFixed(1) + "m cho " + tiers + " tầng + MEP PCCC.");
+  if(!slabOk) warnings.push("Tải chân kệ ~" + rackLoadPerSqm + " kg/m² vượt sức chịu nền " + slab + " kg/m².");
+  if(!egressOk) warnings.push("Lối đi " + aisle.toFixed(1) + "m hẹp (<1.8m), cản xe đẩy pallet & đường thoát hiểm PCCC.");
+
+  var slots = [];
+  var rRows = numDoubleRows * 2;
+  var startX = -len / 2 + dockZoneM + 1.2;
+  for(var r=0; r<numDoubleRows; r++){
+    var pairCx = startX + r * pitchX;
+    for(var sSide=0; sSide<2; sSide++){
+      var aisleId = "R" + (r * 2 + sSide + 1);
+      var rx = pairCx + (sSide === 0 ? -rackDepthM * 0.58 : rackDepthM * 0.58);
+      for(var b=0; b<baysPerWing; b++){
+        var ry = -usableWid / 2 + (b + 0.5) * bayLenM;
+        for(var t=1; t<=tiers; t++){
+          var tierMaxKg = Math.max(70, Math.round(maxTierKg * Math.pow(0.84, t - 1)));
+          var tierCapL = Math.max(90, Math.round(190 - (t - 1) * 18));
+          var zone = (r === 0) ? "NÓNG (Gần Dock)" : (r >= numDoubleRows - 1 ? "HÓA CHẤT / DỰ PHÒNG" : "TRUNG BÌNH");
+          slots.push({
+            id: aisleId + ".T" + t + ".O" + (b + 1),
+            rowIdx: r, side: sSide, tier: t, bay: b + 1,
+            x: rx, y: ry, z: (t - 1) * tierPitchM,
+            maxKg: tierMaxKg, capL: tierCapL, zone: zone,
+            item: null, issue: ""
+          });
+        }
+      }
+    }
+  }
+
+  /* Quantity takeoff (BOM / BOQ estimates) */
+  var areaSqm = Math.round(len * wid);
+  var rackFootprint = Math.round(rRows * rackDepthM * (baysPerWing * bayLenM));
+  var aislePct = Math.max(10, Math.round(((areaSqm - rackFootprint) / areaSqm) * 100));
+  var uprights = rRows * (baysPerWing + 1) * 2;
+  var beams = rRows * baysPerWing * tiers * 2;
+  var sprinklers = Math.ceil(len / 3.6) * Math.ceil(wid / 3.6);
+  var lights = (numDoubleRows + 1) * Math.ceil(wid / 4.5);
+  var aeonEst = slots.length * 2;
+
+  return {
+    params: {len:len, wid:wid, hei:hei, tiers:tiers, aisle:aisle, slab:slab, docks:docks, label:params.label || "Thiết kế Tùy biến"},
+    slots: slots,
+    layout: { numDoubleRows:numDoubleRows, rRows:rRows, baysPerWing:baysPerWing, usableWid:usableWid, pitchX:pitchX, rackDepthM:rackDepthM, bayLenM:bayLenM, tierPitchM:tierPitchM, requiredHei:requiredHei },
+    checks: { heightOk:heightOk, slabOk:slabOk, egressOk:egressOk, valid: warnings.length === 0, warnings: warnings },
+    boq: { areaSqm:areaSqm, aislePct:aislePct, uprights:uprights, beams:beams, sprinklers:sprinklers, lights:lights, totalSlots:slots.length, aeonEst:aeonEst }
+  };
+}
+
+/* ====== 3. DATA INGESTION & CONSTRAINT-AWARE SLOTTING / AUTO-FIX ====== */
+function expandDemandLots(parsedItems, targetFactor){
+  var lots = [];
+  var mult = targetFactor || 3;
+  parsedItems.forEach(function(it){
+    var copies = it.freq >= 8.0 ? mult + 2 : mult;
+    for(var c=0; c<copies; c++){
+      lots.push({
+        sku: it.sku + (copies > 1 ? ("-L" + (c+1)) : ""),
+        name: it.name, family: it.family,
+        kg: it.kg, volL: it.volL, freq: it.freq, hazard: it.hazard
+      });
+    }
+  });
+  return lots;
+}
+
+function diagnoseAndPlaceLots(design, lots){
+  var slots = design.slots;
+  for(var i=0;i<slots.length;i++){ slots[i].item = null; slots[i].issue = ""; }
+
+  var sorted = lots.slice().sort(function(a, b){
+    return (b.hazard ? 1 : 0) - (a.hazard ? 1 : 0) || (b.kg - a.kg) || (b.freq - a.freq);
+  });
+
+  var unplaced = [];
+  var issues = [];
+  var lastRow = design.layout.numDoubleRows - 1;
+
+  for(var j=0;j<sorted.length;j++){
+    var lot = sorted[j];
+    var bestIdx = -1, bestScore = -1e9;
+    for(var s=0;s<slots.length;s++){
+      var sl = slots[s];
+      if(sl.item) continue;
+      if(lot.kg > sl.maxKg || lot.volL > sl.capL) continue;
+      if(lot.kg > 25 && sl.tier >= 3) continue;
+      if(lot.hazard && sl.rowIdx < lastRow) continue;
+      if(!lot.hazard && sl.rowIdx === lastRow && lastRow > 1 && sl.tier <= 2) continue;
+
+      var distToDock = sl.rowIdx * 18 + Math.abs(sl.bay - design.layout.baysPerWing / 2) * 2;
+      var score = (lot.freq * 12) - distToDock - sl.tier * 6;
+      if(score > bestScore){ bestScore = score; bestIdx = s; }
+    }
+    if(bestIdx >= 0){
+      slots[bestIdx].item = lot;
+    } else {
+      unplaced.push(lot);
+    }
+  }
+
+  /* Also count any building-level structural flaws + heavy density triggers */
+  var heavyCount = lots.filter(function(l){ return l.kg >= 35; }).length;
+  var needForkliftAisle = heavyCount >= 8 && design.params.aisle < 2.6;
+  if(needForkliftAisle) issues.push("Phát hiện " + heavyCount + " kiện >=35kg nhưng lối đi " + design.params.aisle.toFixed(1) + "m (<2.6m cho xe nâng).");
+  if(unplaced.length > 0) issues.push("Thiếu chỗ chứa hợp chuẩn cho " + unplaced.length + " lô hàng (do quá tải tầng, thiếu ô hoặc chưa đủ vùng hóa chất).");
+  design.checks.warnings.forEach(function(w){ issues.push(w); });
+
+  return {
+    totalLots: lots.length,
+    placed: lots.length - unplaced.length,
+    unplaced: unplaced,
+    heavyCount: heavyCount,
+    hazmatCount: lots.filter(function(l){ return l.hazard; }).length,
+    needForkliftAisle: needForkliftAisle,
+    issues: issues,
+    ok: issues.length === 0
+  };
+}
+
+/* Automatic Greenfield Structural & Layout Auto-Fix when CSV data overflows or clashes */
+function autoFixWarehouseForData(currentParams, lots){
+  var p = {
+    len: currentParams.len, wid: currentParams.wid, hei: currentParams.hei,
+    tiers: currentParams.tiers, aisle: currentParams.aisle, slab: currentParams.slab,
+    docks: currentParams.docks, label: currentParams.label
+  };
+  var fixes = [];
+
+  var heavyLots = lots.filter(function(l){ return l.kg >= 35; }).length;
+  if(heavyLots >= 8 && p.aisle < 2.6){
+    p.aisle = 2.8;
+    fixes.push("Mở rộng hành lang xe nâng lên 2.8m để chở kiện >=35kg.");
+  } else if(p.aisle < 1.8){
+    p.aisle = 2.0;
+    fixes.push("Mở rộng lối thoát hiểm PCCC đạt tối thiểu 2.0m.");
+  }
+
+  /* Ensure ceiling height & slab support target tiers */
+  if(p.tiers * 1.35 + 1.2 > p.hei){
+    p.hei = Math.min(12, Math.ceil((p.tiers * 1.35 + 1.2) * 2) / 2);
+    fixes.push("Nâng chiều cao trần lên " + p.hei + "m đủ khoảng hở MEP PCCC.");
+  }
+  if(p.slab < 3000 && heavyLots >= 5){
+    p.slab = 3500;
+    fixes.push("Nâng nền bê tông cốt thép lên 3.500 kg/m² chịu hàng nặng.");
+  }
+
+  /* Iteratively expand bays/aisles until ALL CSV lots fit safely with 0 unplaced */
+  var candidate = generateGreenfieldBIM(p);
+  var report = diagnoseAndPlaceLots(candidate, lots);
+  var guard = 0;
+  while(!report.ok && guard < 12){
+    guard++;
+    if(report.unplaced.length > 0){
+      if(p.len < 60) p.len = Math.min(60, p.len + 6);
+      else if(p.wid < 36) p.wid = Math.min(36, p.wid + 4);
+      else if(p.tiers < 6){ p.tiers++; p.hei = Math.min(12, Math.max(p.hei, p.tiers * 1.35 + 1.2)); }
+      else break;
+    } else if(!candidate.checks.slabOk){
+      p.slab = Math.min(4500, p.slab + 500);
+    } else {
+      break;
+    }
+    candidate = generateGreenfieldBIM(p);
+    report = diagnoseAndPlaceLots(candidate, lots);
+  }
+  if(p.len !== currentParams.len || p.wid !== currentParams.wid || p.tiers !== currentParams.tiers){
+    fixes.push("Mở rộng kết cấu lên " + p.len + "×" + p.wid + "×" + p.hei + "m (" + candidate.boq.totalSlots + " ô) để chứa hết " + lots.length + " lô.");
+  }
+  return { design: candidate, report: report, fixes: fixes };
+}
+
+/* ====== 4. MACHINE 4: ADAPTIVE SOP ENGINE (SYNTHESIZED FROM BUILDING + DATA) ====== */
+function synthesizeCompatibleSOP(design, ingestReport, fixes){
+  var p = design.params;
+  var hazCount = ingestReport ? ingestReport.hazmatCount : 0;
+  var heavyCount = ingestReport ? ingestReport.heavyCount : 0;
+  var flowMode = p.aisle >= 2.6 ? "Xe nâng điện / Reach-Truck 1 chiều" : "Xe đẩy tay + Soạn hàng đi bộ";
+
+  return [
+    {
+      id:"SOP-1",
+      title:"1. Cổng Dock & Phân Luồng Tiếp Nhận (" + p.docks + " Cửa)",
+      badge: p.docks >= 2 ? "Tách cổng Nhập/Xuất" : "Luân phiên theo giờ",
+      body: "Hàng mới vào vùng Buffer 4.2m đầu xưởng. Kiểm đếm xong quét QR gán ngay dãy R1–R" + design.layout.rRows + ". Hàng xuất thẳng từ vùng Nóng gần Dock.",
+      status:"pending"
+    },
+    {
+      id:"SOP-2",
+      title:"2. Quy Chuẩn Hạ Tầng & Kệ (" + p.len + "×" + p.wid + "m · " + p.tiers + " Tầng)",
+      badge: flowMode,
+      body: "Hành lang rộng " + p.aisle.toFixed(1) + "m chạy theo quy trình [" + flowMode + "]. " +
+            (heavyCount > 0 ? ("Khóa Tầng 1–2 cho " + heavyCount + " kiện nặng; cấm nâng >25kg lên Tầng 3+.") : "Tải nhẹ đồng đều trên các tầng."),
+      status:"pending"
+    },
+    {
+      id:"SOP-3",
+      title:"3. Cách Ly Hóa Chất & An Toàn MEP",
+      badge: hazCount > 0 ? (hazCount + " lô Hóa chất") : "Chuẩn PCCC chung",
+      body: hazCount > 0
+        ? ("Phát hiện " + hazCount + " lô dung môi/hóa chất: khóa cứng dãy cuối R" + design.layout.rRows + " dưới tuyến ống hút gió HVAC + đầu phun Sprinkler cách nhau <=3.6m.")
+        : "Giữ hành lang biên 1.8m thông thoáng; kiểm tra áp suất đầu phun PCCC (" + design.boq.sprinklers + " đầu) định kỳ.",
+      status:"pending"
+    },
+    {
+      id:"SOP-4",
+      title:"4. Tự Động Đồng Bộ Kiểm Kê & Vá Cấu Trúc",
+      badge: (fixes && fixes.length) ? ("Đã tự fix " + fixes.length + " điểm") : "Chốt sổ động",
+      body: "Áp dụng Chốt Sổ Động (dán tem khi đếm xong, lấy lẻ gạch Delta -1). Khi đổ CSV mới phát sinh quá tải, hệ thống tự chạy bộ giải chứ không chờ sửa tay.",
+      status:"pending"
+    }
+  ];
+}
+
+/* ====== 5. APPLICATION STATE ====== */
+var state = {
+  params: {len:34, wid:18, hei:7.0, tiers:4, aisle:2.4, slab:2500, docks:2, label:"Kho Kỹ Thuật Hiện Đại"},
+  design: null,
+  parsedItems: [],
+  lots: [],
+  ingestReport: null,
+  fixesApplied: [],
+  sopList: [],
+  phase4D: 4,
+  playing4D: false,
+  playTimer: null,
+  cam: { yaw: 0.65, pitch: 0.54, zoom: 1.0, panX: 0, panY: 14 }
+};
+
+function initApp(){
+  var csvEl = typeof document !== "undefined" ? document.getElementById("csvInputBox") : null;
+  if(csvEl) csvEl.value = CSV_SAMPLES.tech_csv;
+  state.design = generateGreenfieldBIM(state.params);
+  var pRes = parseIngestedCsv(CSV_SAMPLES.tech_csv);
+  state.parsedItems = pRes.items;
+  state.lots = expandDemandLots(pRes.items, 3);
+  state.ingestReport = diagnoseAndPlaceLots(state.design, state.lots);
+  state.sopList = synthesizeCompatibleSOP(state.design, state.ingestReport, []);
+}
+initApp();
+
+/* ====== 6. 3D + 4D ARCHITECTURAL RENDERER ====== */
+function project3D(wx, wy, wz, w, h, cam){
+  var cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  var rx = wx * cy - wy * sy;
+  var ry = wx * sy + wy * cy;
+  var px = rx;
+  var py = ry * sp - wz * cp;
+  var depth = ry * cp + wz * sp;
+  var span = Math.max(state.params.len, state.params.wid) + 12;
+  var scale = (Math.min(w, h) / span) * 0.9 * cam.zoom;
+  return { x: w * 0.5 + cam.panX + px * scale, y: h * 0.58 + cam.panY + py * scale, depth: depth, scale: scale };
+}
+
+function isArchLayerOn(id){
+  for(var i=0;i<ARCH_LAYERS.length;i++) if(ARCH_LAYERS[i].id === id) return ARCH_LAYERS[i].on;
+  return false;
+}
+
+function renderArch3D(){
+  var canvas = typeof document !== "undefined" ? document.getElementById("archCanvas") : null;
+  var d = state.design;
+  var p = d.params;
+  var ph = state.phase4D;
+
+  if(!canvas || !canvas.getContext){
+    var pts = 0;
+    for(var c=0;c<d.slots.length;c++){
+      project3D(d.slots[c].x, d.slots[c].y, d.slots[c].z, 800, 480, state.cam);
+      pts++;
+    }
+    return { projectedSlots: pts, totalSlots: d.boq.totalSlots };
+  }
+
+  var stage = document.getElementById("archStage");
+  var dpr = window.devicePixelRatio || 1;
+  var w = stage.clientWidth || 720, h = stage.clientHeight || 480;
+  if(canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+  }
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  var cam = state.cam;
+  var hx = p.len / 2, hy = p.wid / 2;
+
+  /* Phase >= 1: Floor Slab + Grid + Steel Perimeter Columns */
+  if(isArchLayerOn("grid")){
+    var c1 = project3D(-hx, -hy, 0, w, h, cam);
+    var c2 = project3D( hx, -hy, 0, w, h, cam);
+    var c3 = project3D( hx,  hy, 0, w, h, cam);
+    var c4 = project3D(-hx,  hy, 0, w, h, cam);
+    ctx.fillStyle = "rgba(15,28,58,0.68)";
+    ctx.strokeStyle = "rgba(167,139,250,0.48)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(c1.x,c1.y); ctx.lineTo(c2.x,c2.y); ctx.lineTo(c3.x,c3.y); ctx.lineTo(c4.x,c4.y); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = "rgba(167,139,250,0.16)";
+    for(var gx=-hx; gx<=hx; gx+=4){
+      var ga = project3D(gx,-hy,0,w,h,cam), gb = project3D(gx,hy,0,w,h,cam);
+      ctx.beginPath(); ctx.moveTo(ga.x,ga.y); ctx.lineTo(gb.x,gb.y); ctx.stroke();
+    }
+    for(var gy=-hy; gy<=hy; gy+=4){
+      var gc = project3D(-hx,gy,0,w,h,cam), gd = project3D(hx,gy,0,w,h,cam);
+      ctx.beginPath(); ctx.moveTo(gc.x,gc.y); ctx.lineTo(gd.x,gd.y); ctx.stroke();
+    }
+  }
+
+  /* Phase >= 1: Structural Steel Portal Columns & Roof Trusses */
+  if(isArchLayerOn("steel")){
+    ctx.strokeStyle = "rgba(148,163,184,0.52)";
+    ctx.lineWidth = 1.8;
+    for(var sx=-hx; sx<=hx+0.1; sx+=Math.max(6, p.len/4)){
+      [-hy, hy].forEach(function(sy){
+        var pb = project3D(sx, sy, 0, w, h, cam);
+        var pt = project3D(sx, sy, p.hei, w, h, cam);
+        ctx.beginPath(); ctx.moveTo(pb.x,pb.y); ctx.lineTo(pt.x,pt.y); ctx.stroke();
+      });
+      var tr1 = project3D(sx, -hy, p.hei, w, h, cam);
+      var tr2 = project3D(sx,  hy, p.hei, w, h, cam);
+      ctx.beginPath(); ctx.moveTo(tr1.x,tr1.y); ctx.lineTo(tr2.x,tr2.y); ctx.stroke();
+    }
+  }
+
+  /* Phase >= 2: Dock Doors & Buffer Zone */
+  if(ph >= 2 && isArchLayerOn("doors")){
+    for(var dk=0; dk<p.docks; dk++){
+      var dy = -hy + (dk + 1) * (p.wid / (p.docks + 1));
+      var dBot = project3D(-hx, dy, 0, w, h, cam);
+      var dTop = project3D(-hx, dy, 3.2, w, h, cam);
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(dBot.x, dBot.y); ctx.lineTo(dTop.x, dTop.y); ctx.stroke();
+      ctx.font = "bold 10px -apple-system,sans-serif";
+      ctx.fillStyle = "#ffe4e6";
+      ctx.fillText("DOCK " + (dk+1), dBot.x - 18, dBot.y + 12);
+    }
+  }
+
+  /* Phase >= 2: Parametric Flow Corridor */
+  if(ph >= 2 && isArchLayerOn("flow")){
+    var f1 = project3D(-hx + 1.5, 0, 0.2, w, h, cam);
+    var f2 = project3D(-hx + 4.5, 0, 0.2, w, h, cam);
+    var f3 = project3D( hx - 2.0, 0, 0.2, w, h, cam);
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.moveTo(f1.x,f1.y); ctx.lineTo(f2.x,f2.y); ctx.lineTo(f3.x,f3.y); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* Phase >= 2: Racks + Phase >= 4: Live CSV Items */
+  if(ph >= 2 && (isArchLayerOn("racks") || isArchLayerOn("items"))){
+    var drawList = [];
+    for(var i=0;i<d.slots.length;i++){
+      var sl = d.slots[i];
+      var cp = project3D(sl.x, sl.y, sl.z + 0.55, w, h, cam);
+      drawList.push({sl:sl, cp:cp});
+    }
+    drawList.sort(function(a,b){ return a.cp.depth - b.cp.depth; });
+
+    for(var k=0;k<drawList.length;k++){
+      var sl = drawList[k].sl, cp = drawList[k].cp;
+      var bw = Math.max(4.5, cp.scale * 0.72);
+      var bh = Math.max(3.5, cp.scale * 0.52);
+
+      if(ph >= 4 && isArchLayerOn("items") && sl.item){
+        ctx.fillStyle = sl.item.hazard ? "rgba(251,146,60,0.88)" : "rgba(16,185,129,0.84)";
+        ctx.strokeStyle = sl.item.hazard ? "#fde68a" : "#a7f3d0";
+      } else if(isArchLayerOn("racks")){
+        ctx.fillStyle = "rgba(30,41,59,0.45)";
+        ctx.strokeStyle = "rgba(251,146,60,0.52)";
+      } else {
+        continue;
+      }
+      ctx.lineWidth = 1;
+      ctx.fillRect(cp.x - bw, cp.y - bh, bw*2, bh*2);
+      ctx.strokeRect(cp.x - bw, cp.y - bh, bw*2, bh*2);
+    }
+  }
+
+  /* Phase >= 3: MEP Ceiling Layer (Fire Protection, HVAC Exhaust, Lighting Spine) */
+  if(ph >= 3 && isArchLayerOn("mep")){
+    var mepZ = p.hei - 0.65;
+    /* Red Fire Sprinkler Spine */
+    var m1 = project3D(-hx+2, -hy*0.45, mepZ, w, h, cam);
+    var m2 = project3D( hx-2, -hy*0.45, mepZ, w, h, cam);
+    ctx.strokeStyle = "rgba(239,68,68,0.88)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(m1.x,m1.y); ctx.lineTo(m2.x,m2.y); ctx.stroke();
+
+    /* Cyan HVAC Duct over final chemical/reserve wing */
+    var v1 = project3D(hx-3.2, -hy+1.5, mepZ + 0.25, w, h, cam);
+    var v2 = project3D(hx-3.2,  hy-1.5, mepZ + 0.25, w, h, cam);
+    ctx.strokeStyle = "rgba(45,212,191,0.85)";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(v1.x,v1.y); ctx.lineTo(v2.x,v2.y); ctx.stroke();
+
+    /* Amber Lighting / Power Spine */
+    var e1 = project3D(-hx+2, hy*0.45, mepZ - 0.15, w, h, cam);
+    var e2 = project3D( hx-2, hy*0.45, mepZ - 0.15, w, h, cam);
+    ctx.strokeStyle = "rgba(251,191,36,0.78)";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(e1.x,e1.y); ctx.lineTo(e2.x,e2.y); ctx.stroke();
+  }
+
+  var hud = document.getElementById("archHudLeft");
+  if(hud){
+    var rep = state.ingestReport;
+    hud.innerHTML =
+      "<b>" + p.label + "</b> (" + p.len + "×" + p.wid + "×" + p.hei + "m)<br>" +
+      "Dãy đôi: <b>" + d.layout.numDoubleRows + "</b> (" + d.boq.totalSlots + " ô) · Đã xếp: <b>" + (rep ? rep.placed : 0) + "</b>/" + (rep ? rep.totalLots : 0) + " lô";
+  }
+  return { projectedSlots: d.slots.length, totalSlots: d.boq.totalSlots };
+}
+
+/* ====== 7. UI UPDATERS ====== */
+function renderLeftLayers(){
+  var el = document.getElementById("archLayersList");
+  if(!el) return;
+  el.innerHTML = ARCH_LAYERS.map(function(ly){
+    return '<div class="layer-row ' + (ly.on ? "on" : "") + '" onclick="toggleArchLayer(\'' + ly.id + '\')">' +
+      '<div class="layer-left"><span class="dot" style="background:' + ly.color + '"></span><span>' + ly.name + '</span></div>' +
+      '<span style="font-size:11px;font-weight:800;color:' + (ly.on ? "#7dd3fc" : "#64748b") + '">' + (ly.on ? "HIỆN" : "ẨN") + '</span>' +
+    '</div>';
+  }).join("");
+}
+
+function renderBoqAndChecks(){
+  var d = state.design, b = d.boq, ch = d.checks;
+  var kpiEl = document.getElementById("boqKpis");
+  if(kpiEl){
+    kpiEl.innerHTML =
+      '<div class="kpi"><div class="k">Tổng Ô Kệ Sinh Ra</div><div class="v" style="color:#7dd3fc">' + b.totalSlots + ' ô</div><div class="d">' + d.layout.rRows + ' dãy đơn × ' + d.layout.baysPerWing + ' khoang × ' + d.params.tiers + ' tầng</div></div>' +
+      '<div class="kpi"><div class="k">Diện Tích / Hành Lang</div><div class="v" style="color:#a7f3d0">' + b.areaSqm + ' m²</div><div class="d">Lối đi chiếm ' + b.aislePct + '% diện tích</div></div>' +
+      '<div class="kpi"><div class="k">Thép Kệ (Cột / Beam)</div><div class="v" style="color:#fde68a">' + b.uprights + ' / ' + b.beams + '</div><div class="d">Dự kiến ' + b.aeonEst + ' hộp AEON</div></div>' +
+      '<div class="kpi"><div class="k">MEP (PCCC / Đèn)</div><div class="v" style="color:#2dd4bf">' + b.sprinklers + ' / ' + b.lights + '</div><div class="d">Đầu phun &amp; đèn hành lang</div></div>';
+  }
+
+  var badge = document.getElementById("complianceBadge");
+  if(badge){
+    badge.className = "tag " + (ch.valid ? "ok" : "bad");
+    badge.textContent = ch.valid ? "✅ Kết cấu hợp lệ (Mô phỏng)" : ("⚠️ " + ch.warnings.length + " cảnh báo kết cấu");
+  }
+
+  var audit = document.getElementById("structuralAuditBox");
+  if(audit){
+    audit.innerHTML = ch.valid
+      ? "<span style='color:#6ee7b7'><b>✅ Toàn bộ thông số hình học &amp; tải sàn đạt chuẩn BIM giả lập:</b></span><br>• Chiều cao cần " + d.layout.requiredHei.toFixed(1) + "m ≤ trần " + d.params.hei + "m.<br>• Hành lang " + d.params.aisle.toFixed(1) + "m đạt chuẩn thoát hiểm PCCC &amp; xe đẩy/xe nâng."
+      : "<span style='color:#fda4af'><b>⚠️ Phát hiện xung đột thiết kế:</b></span><br>" + ch.warnings.map(function(w){ return "• " + w; }).join("<br>");
+  }
+
+  var zEl = document.getElementById("zoneAllocBox");
+  if(zEl){
+    zEl.innerHTML =
+      "• <b>Cửa Dock (0 → 4.2m):</b> " + d.params.docks + " cửa xuất/nhập + vùng Buffer kiểm đếm.<br>" +
+      "• <b>Khu Nóng (Dãy 1–2):</b> Hàng tần suất cao gần cửa để giảm đường đi.<br>" +
+      "• <b>Khu Giữa:</b> Phụ tùng cơ khí &amp; điện tầng tải trọng giảm dần.<br>" +
+      "• <b>Khu Cuối (Dãy " + (d.layout.rRows-1) + "–" + d.layout.rRows + "):</b> Hóa chất cách ly ngay dưới tuyến ống hút gió HVAC.";
+  }
+}
+
+function renderIngestPanel(){
+  var rep = state.ingestReport;
+  var kEl = document.getElementById("ingestKpis");
+  if(kEl && rep){
+    kEl.innerHTML =
+      '<div class="kpi"><div class="k">Lô Hàng Đổ Vào</div><div class="v" style="color:#7dd3fc">' + rep.placed + ' / ' + rep.totalLots + '</div><div class="d">Thiếu chỗ: <b style="color:' + (rep.unplaced.length?"#fb7185":"#34d399") + '">' + rep.unplaced.length + '</b> lô</div></div>' +
+      '<div class="kpi"><div class="k">Xung Đột Hệ Thống</div><div class="v" style="color:' + (rep.issues.length?"#fb7185":"#34d399") + '">' + rep.issues.length + '</div><div class="d">Hóa chất: ' + rep.hazmatCount + ' · Nặng: ' + rep.heavyCount + '</div></div>';
+  }
+  var dBox = document.getElementById("ingestDiffBox");
+  if(dBox && rep){
+    if(state.fixesApplied.length > 0 && rep.ok){
+      dBox.innerHTML = "<span style='color:#6ee7b7'><b>✅ AI ĐÃ TỰ FIX CẤU TRÚC + QUY TRÌNH THÀNH CÔNG:</b></span><br>" +
+        state.fixesApplied.map(function(f,i){ return (i+1) + ". " + f; }).join("<br>");
+    } else if(rep.ok){
+      dBox.innerHTML = "<span style='color:#6ee7b7'><b>✅ Dữ liệu khớp hoàn toàn với thiết kế kho hiện tại!</b></span> Đã xếp trọn " + rep.totalLots + " lô hàng.";
+    } else {
+      dBox.innerHTML = "<span style='color:#fda4af'><b>🚨 Cần AI tự fix cấu trúc để thích ứng với dữ liệu vừa đổ:</b></span><br>" +
+        rep.issues.map(function(is){ return "• " + is; }).join("<br>");
+    }
+  }
+  var fixBtn = document.getElementById("btnFixArch");
+  if(fixBtn) fixBtn.disabled = (!rep || rep.ok);
+}
+
+function renderSopAndBlueprint(){
+  var sEl = document.getElementById("sopList");
+  if(sEl){
+    sEl.innerHTML = state.sopList.map(function(s){
+      return '<div class="sop-card ' + (s.status==="approved"?"approved":"") + '">' +
+        '<div class="sop-head"><b>' + s.title + '</b><span class="tag ' + (s.status==="approved"?"ok":"sim") + '">' + s.badge + '</span></div>' +
+        '<div style="color:#e2e8f0;margin-bottom:6px">' + s.body + '</div>' +
+        '<button class="btn sm grn" onclick="approveSop(\'' + s.id + '\')">' + (s.status==="approved"?"✅ Đã duyệt (Mô phỏng)":"✅ Duyệt SOP này") + '</button>' +
+      '</div>';
+    }).join("");
+  }
+  var bpEl = document.getElementById("blueprintJsonBox");
+  if(bpEl){
+    var bp = {
+      status: "MO_PHONG_CHO_DUYET",
+      building: state.design.params,
+      boq_estimate: state.design.boq,
+      checks: state.design.checks,
+      data_summary: state.ingestReport ? {totalLots:state.ingestReport.totalLots, placed:state.ingestReport.placed, unplaced:state.ingestReport.unplaced.length} : null,
+      auto_fixes: state.fixesApplied,
+      sop_rules: state.sopList.map(function(r){ return {id:r.id, title:r.title, status:r.status}; })
+    };
+    bpEl.value = JSON.stringify(bp, null, 2);
+  }
+}
+
+function syncInputControls(){
+  var map = [
+    ["inLen","lblLen", "len", state.params.len, " m"],
+    ["inWid","lblWid", "wid", state.params.wid, " m"],
+    ["inHei","lblHei", "hei", state.params.hei, " m"],
+    ["inTiers","lblTiers", "tiers", state.params.tiers, " tầng"],
+    ["inAisle","lblAisle", "aisle", state.params.aisle.toFixed(1), " m"],
+    ["inSlab","lblSlab", "slab", state.params.slab, ""],
+    ["inDocks","lblDocks", "docks", state.params.docks, " cửa"]
+  ];
+  map.forEach(function(item){
+    var inp = document.getElementById(item[0]);
+    var lbl = document.getElementById(item[1]);
+    if(inp) inp.value = state.params[item[2]];
+    if(lbl) lbl.textContent = item[3] + item[4];
+  });
+  var topEl = document.getElementById("archStatusTop");
+  if(topEl) topEl.textContent = "Kiến trúc: " + state.params.label + " (" + state.design.boq.totalSlots + " ô · Mô phỏng)";
+}
+
+function renderAllArch(){
+  syncInputControls();
+  renderLeftLayers();
+  renderBoqAndChecks();
+  renderIngestPanel();
+  renderSopAndBlueprint();
+  return renderArch3D();
+}
+
+/* ====== 8. ACTIONS ====== */
+function applyPreset(key){
+  var pr = PRESETS[key] || PRESETS.tech;
+  state.params = {len:pr.len, wid:pr.wid, hei:pr.hei, tiers:pr.tiers, aisle:pr.aisle, slab:pr.slab, docks:pr.docks, label:pr.label};
+  state.fixesApplied = [];
+  state.design = generateGreenfieldBIM(state.params);
+  state.ingestReport = diagnoseAndPlaceLots(state.design, state.lots);
+  state.sopList = synthesizeCompatibleSOP(state.design, state.ingestReport, []);
+  return renderAllArch();
+}
+
+function rebuildFromInputs(){
+  function val(id, fallback){
+    var el = typeof document !== "undefined" ? document.getElementById(id) : null;
+    return el ? Number(el.value) : fallback;
+  }
+  state.params.len = val("inLen", state.params.len);
+  state.params.wid = val("inWid", state.params.wid);
+  state.params.hei = val("inHei", state.params.hei);
+  state.params.tiers = val("inTiers", state.params.tiers);
+  state.params.aisle = val("inAisle", state.params.aisle);
+  state.params.slab = val("inSlab", state.params.slab);
+  state.params.docks = val("inDocks", state.params.docks);
+  state.fixesApplied = [];
+  state.design = generateGreenfieldBIM(state.params);
+  state.ingestReport = diagnoseAndPlaceLots(state.design, state.lots);
+  state.sopList = synthesizeCompatibleSOP(state.design, state.ingestReport, []);
+  return renderAllArch();
+}
+
+function loadCsvSample(key){
+  var csvEl = typeof document !== "undefined" ? document.getElementById("csvInputBox") : null;
+  if(csvEl) csvEl.value = CSV_SAMPLES[key] || CSV_SAMPLES.tech_csv;
+  return analyzeIngestedCsv(CSV_SAMPLES[key], key === "overflow_csv" ? 14 : 3);
+}
+
+function analyzeIngestedCsv(explicitText, multOverride){
+  var csvEl = typeof document !== "undefined" ? document.getElementById("csvInputBox") : null;
+  var txt = typeof explicitText === "string" ? explicitText : (csvEl ? csvEl.value : CSV_SAMPLES.tech_csv);
+  var res = parseIngestedCsv(txt);
+  state.parsedItems = res.items;
+  var mult = multOverride || (txt.indexOf("QT-") >= 0 ? 14 : 3);
+  state.lots = expandDemandLots(res.items, mult);
+  state.fixesApplied = [];
+  state.design = generateGreenfieldBIM(state.params);
+  state.ingestReport = diagnoseAndPlaceLots(state.design, state.lots);
+  state.sopList = synthesizeCompatibleSOP(state.design, state.ingestReport, []);
+  return renderAllArch();
+}
+
+function autoFixArchitectureAndProcess(){
+  var fixed = autoFixWarehouseForData(state.params, state.lots);
+  state.params = fixed.design.params;
+  state.design = fixed.design;
+  state.ingestReport = fixed.report;
+  state.fixesApplied = fixed.fixes;
+  state.sopList = synthesizeCompatibleSOP(state.design, state.ingestReport, state.fixesApplied);
+  setPhase4D(4);
+  return renderAllArch();
+}
+
+function approveSop(id){
+  for(var i=0;i<state.sopList.length;i++) if(state.sopList[i].id === id) state.sopList[i].status = "approved";
+  renderSopAndBlueprint();
+}
+
+function toggleArchLayer(id){
+  for(var i=0;i<ARCH_LAYERS.length;i++) if(ARCH_LAYERS[i].id === id) ARCH_LAYERS[i].on = !ARCH_LAYERS[i].on;
+  renderAllArch();
+}
+function toggleAllArchLayers(on){
+  for(var i=0;i<ARCH_LAYERS.length;i++) ARCH_LAYERS[i].on = on;
+  renderAllArch();
+}
+
+function setPhase4D(ph){
+  state.phase4D = ph;
+  var descs = {
+    1:"Giai đoạn 1/4: San nền, Lưới Trục, Cột & Dầm Thép",
+    2:"Giai đoạn 2/4: Lắp Khung Kệ, Cửa Dock & Hành Lang",
+    3:"Giai đoạn 3/4: Kéo MEP (PCCC Sprinkler, Ống Gió HVAC, Đèn)",
+    4:"Giai đoạn 4/4: Đổ Hàng CSV + Dán QR + Vận Hành Live"
+  };
+  var txtEl = document.getElementById("phaseDescText");
+  if(txtEl) txtEl.textContent = descs[ph] || descs[4];
+  var btns = document.querySelectorAll("#phasePills .pbtn");
+  for(var i=0;i<btns.length;i++){
+    var k = Number(btns[i].getAttribute("data-ph"));
+    btns[i].className = "pbtn" + (k === ph ? " active" : "");
+  }
+  renderArch3D();
+}
+
+function togglePlay4D(){
+  state.playing4D = !state.playing4D;
+  var btn = document.getElementById("btnPlay4D");
+  if(btn) btn.textContent = state.playing4D ? "⏸ Dừng 4D" : "▶ Chạy Diễn Họa 4D";
+  if(state.playTimer){ clearInterval(state.playTimer); state.playTimer = null; }
+  if(state.playing4D){
+    var next = 1;
+    setPhase4D(1);
+    state.playTimer = setInterval(function(){
+      next = (next % 4) + 1;
+      setPhase4D(next);
+    }, 1100);
+  }
+}
+
+function setArchCam(mode){
+  if(mode === "iso") state.cam = {yaw:0.65, pitch:0.54, zoom:1.0, panX:0, panY:14};
+  else if(mode === "top") state.cam = {yaw:0, pitch:1.5, zoom:0.95, panX:0, panY:0};
+  else state.cam = {yaw:0.06, pitch:0.24, zoom:1.12, panX:0, panY:30};
+  renderArch3D();
+}
+function nudgeArchCam(dy, dp){
+  state.cam.yaw += dy;
+  state.cam.pitch = Math.max(0.18, Math.min(1.52, state.cam.pitch + dp));
+  renderArch3D();
+}
+function nudgeArchZoom(dz){
+  state.cam.zoom = Math.max(0.6, Math.min(2.0, state.cam.zoom + dz));
+  renderArch3D();
+}
+
+function switchRightTab(id){
+  ["boq","ingest","sop"].forEach(function(k){
+    var p = document.getElementById("rpane-" + k);
+    if(p) p.className = "rpane" + (k === id ? " active" : "");
+  });
+  var btns = document.querySelectorAll(".rtab");
+  for(var i=0;i<btns.length;i++){
+    var k = btns[i].getAttribute("data-rt");
+    btns[i].className = "rtab" + (k === id ? " active" : "");
+  }
+}
+
+function setMobView(view){
+  var l = document.getElementById("dockLeft"), v = document.getElementById("viewportCard"), r = document.getElementById("dockRight");
+  if(l) l.className = "dock dock-left" + (view==="layers"?" mob-show":"");
+  if(v) v.className = "viewport-card" + (view==="view"?" mob-show":"");
+  if(r) r.className = "dock dock-right" + (view==="ai"?" mob-show":"");
+  var mb = document.querySelectorAll(".mob-tab");
+  for(var i=0;i<mb.length;i++){
+    mb[i].className = "mob-tab" + (mb[i].getAttribute("data-mob")===view?" active":"");
+  }
+  if(view === "view") renderArch3D();
+}
+
+function copyBlueprintJson(){
+  var el = document.getElementById("blueprintJsonBox");
+  if(el && typeof navigator !== "undefined" && navigator.clipboard) navigator.clipboard.writeText(el.value);
+}
+function toggleHelpModal(open){
+  var el = document.getElementById("helpModal");
+  if(el) el.className = "modal-bg" + (open ? " open" : "");
+}
+
+function bindArchEvents(){
+  var st = document.getElementById("archStage");
+  if(!st) return;
+  var drag = false, lx = 0, ly = 0;
+  st.addEventListener("pointerdown", function(e){ drag = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener("pointermove", function(e){
+    if(!drag) return;
+    nudgeArchCam((e.clientX - lx) * 0.008, (e.clientY - ly) * 0.006);
+    lx = e.clientX; ly = e.clientY;
+  });
+  window.addEventListener("pointerup", function(){ drag = false; });
+  st.addEventListener("wheel", function(e){ e.preventDefault(); nudgeArchZoom(e.deltaY < 0 ? 0.08 : -0.08); }, {passive:false});
+  window.addEventListener("resize", renderArch3D);
+}
+
+if(typeof document !== "undefined" && document.addEventListener){
+  document.addEventListener("DOMContentLoaded", function(){ bindArchEvents(); renderAllArch(); });
+}
+
+if(typeof globalThis !== "undefined"){
+  globalThis.__ARCH_4D_TEST__ = {
+    state: state,
+    applyPreset: applyPreset,
+    loadCsvSample: loadCsvSample,
+    analyzeIngestedCsv: analyzeIngestedCsv,
+    autoFixWarehouseForData: autoFixWarehouseForData,
+    autoFixArchitectureAndProcess: autoFixArchitectureAndProcess,
+    setPhase4D: setPhase4D,
+    approveSop: approveSop,
+    parseIngestedCsv: parseIngestedCsv,
+    renderAllArch: renderAllArch
+  };
+}
+</script>
+</body>
+</html>
