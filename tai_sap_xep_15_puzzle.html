@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Động Cơ Tái Thiết Kho 15-Puzzle (Buffer Chuyển Tiếp) · kho-bim-lab</title>
+<style>
+  :root{
+    --bg:#060911;
+    --panel:rgba(13,20,38,0.93);
+    --card:#0a1224;
+    --line:rgba(56,189,248,0.24);
+    --line2:rgba(148,163,184,0.18);
+    --cyan:#38bdf8;
+    --green:#34d399;
+    --amber:#fbbf24;
+    --orange:#fb923c;
+    --rose:#fb7185;
+    --violet:#a78bfa;
+    --text:#eef6ff;
+    --muted:#94a3b8;
+  }
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;padding:0;min-height:100vh;
+    background:radial-gradient(circle at 50% 0%,#101f44 0%,var(--bg) 72%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button,input,textarea{font-family:inherit;color:inherit}
+  code{background:rgba(56,189,248,0.13);padding:1px 5px;border-radius:5px;font-size:11.5px;color:#bae6fd}
+
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    background:rgba(7,11,22,0.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .warn-strip{
+    background:linear-gradient(90deg,rgba(124,58,237,0.3),rgba(244,63,94,0.26),rgba(124,58,237,0.3));
+    border-bottom:1px solid rgba(167,139,250,0.48);
+    padding:5px 12px;font-size:11.5px;font-weight:700;color:#f5f3ff;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  }
+  .warn-pill{
+    display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;
+    background:rgba(244,63,94,0.32);border:1px solid rgba(251,113,133,0.72);color:#ffe4e6;font-size:10.5px;
+  }
+  .ribbon{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;
+  }
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand-ico{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:18px;
+    background:linear-gradient(135deg,#0284c7,#7c3aed);border:1px solid #7dd3fc;
+  }
+  .brand h1{margin:0;font-size:15px;font-weight:800;color:#f0f9ff}
+  .brand .sub{font-size:11px;color:var(--muted);margin-top:1px}
+  .ribbon-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:6px 10px;border-radius:9px;border:1px solid var(--line);
+    background:#101a32;color:#f1f5f9;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--cyan);background:#16264a}
+  .btn.pri{background:linear-gradient(135deg,#0369a1,#0284c7);border-color:#7dd3fc;color:#fff}
+  .btn.vio{background:linear-gradient(135deg,#5b21b6,#7c3aed);border-color:#ddd6fe;color:#fff}
+  .btn.grn{background:linear-gradient(135deg,#047857,#059669);border-color:#6ee7b7;color:#fff}
+  .btn.amb{background:rgba(180,83,9,0.44);border-color:#fcd34d;color:#fef3c7}
+  .btn.rose{background:rgba(190,18,60,0.42);border-color:#fda4af;color:#ffe4e6}
+  .btn.sm{padding:4px 8px;font-size:11px;border-radius:7px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid transparent}
+  .tag.ok{background:rgba(16,185,129,0.18);border-color:rgba(52,211,153,0.5);color:#a7f3d0}
+  .tag.bad{background:rgba(244,63,94,0.22);border-color:rgba(251,113,133,0.62);color:#fecdd3}
+  .tag.sim{background:rgba(167,139,250,0.18);border-color:rgba(167,139,250,0.55);color:#ddd6fe}
+
+  .wrap{max-width:1460px;margin:0 auto;padding:10px 10px 48px}
+  .explain-banner{
+    background:rgba(14,34,68,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:13px;
+    padding:10px 13px;margin-bottom:10px;font-size:12.5px;line-height:1.5;color:#e0f2fe;
+  }
+
+  .layout2{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;align-items:start}
+  @media(max-width:980px){.layout2{grid-template-columns:1fr}}
+  @media(max-width:760px){.topbar{position:static}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .panel-title{
+    font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.35px;color:#7dd3fc;
+    display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;
+    padding-bottom:6px;border-bottom:1px solid var(--line2);margin-bottom:9px;
+  }
+
+  /* Puzzle Board Grid */
+  .board-grid{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  }
+  @media(max-width:560px){.board-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  .slot-tile{
+    position:relative;border-radius:11px;padding:9px;min-height:92px;
+    border:1.5px solid var(--line2);background:#0a1224;cursor:pointer;transition:.18s;
+    display:flex;flex-direction:column;justify-content:space-between;gap:4px;
+  }
+  .slot-tile:hover{border-color:var(--cyan);transform:translateY(-1px)}
+  .slot-tile.empty{
+    border-style:dashed;border-color:rgba(56,189,248,0.55);background:rgba(56,189,248,0.06);
+  }
+  .slot-tile.issue{border-color:rgba(251,113,133,0.75);background:rgba(136,19,55,0.28)}
+  .slot-tile.warn{border-color:rgba(251,191,36,0.72);background:rgba(120,53,15,0.26)}
+  .slot-tile.ok{border-color:rgba(52,211,153,0.55);background:rgba(6,78,59,0.22)}
+  .slot-tile.hl-src{box-shadow:0 0 0 2px #fbbf24, 0 0 14px rgba(251,191,36,0.45)}
+  .slot-tile.hl-dst{box-shadow:0 0 0 2px #38bdf8, 0 0 14px rgba(56,189,248,0.5)}
+
+  .tile-top{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px}
+  .tile-code{font-weight:800;color:#bae6fd}
+  .tile-badge{font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(15,23,42,0.85)}
+  .tile-name{font-size:12px;font-weight:700;color:#fff;line-height:1.3}
+  .tile-meta{font-size:10.5px;color:#cbd5e1}
+
+  .buffer-tray{
+    margin-top:10px;padding:10px;border-radius:12px;
+    border:1.5px dashed rgba(167,139,250,0.7);background:rgba(91,33,182,0.16);
+  }
+  .buffer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+  @media(max-width:520px){.buffer-grid{grid-template-columns:1fr}}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+  @media(max-width:520px){.kpi-grid{grid-template-columns:1fr 1fr}}
+  .kpi{background:#0b1326;border:1px solid var(--line2);border-radius:9px;padding:7px 9px}
+  .kpi .k{font-size:10.5px;color:var(--muted)}
+  .kpi .v{font-size:16px;font-weight:800;margin-top:2px}
+  .kpi .d{font-size:10.5px;color:#93c5fd;margin-top:2px}
+
+  .step-list{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .step-row{
+    padding:8px 10px;border-radius:9px;border:1px solid var(--line2);background:#0b1326;
+    font-size:12px;line-height:1.4;cursor:pointer;
+  }
+  .step-row.done{border-color:rgba(52,211,153,0.55);background:rgba(6,78,59,0.22);color:#d1fae5}
+  .step-row.cur{border-color:#fde047;background:rgba(180,83,9,0.26);box-shadow:0 0 0 1px rgba(253,224,71,0.4)}
+
+  textarea.csv-out{
+    width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);
+    background:#050914;color:#a7f3d0;font-size:11px;line-height:1.35;resize:vertical;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="warn-strip">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="warn-pill">⚠️ MÔ PHỎNG – CHỜ DUYỆT</span>
+      <span>GIẢI PHÁP TÁI THIẾT KHO KHÔNG CẦN ĐÓNG KHO (15-PUZZLE + Ô ĐỆM CHUYỂN TIẾP) · DỮ LIỆU MẪU</span>
+    </div>
+    <span id="puzzleStateTag" style="color:#a7f3d0">Bước: 0 / 0 · Chờ lập chuỗi dời</span>
+  </div>
+  <div class="ribbon">
+    <div class="brand">
+      <div class="brand-ico">🧩</div>
+      <div>
+        <h1>Động Cơ Tái Thiết Kho 15-Puzzle · kho-bim-lab</h1>
+        <div class="sub">Dời từng bước có Ô Đệm trống → Tránh kẹt vòng lặp · Vừa dọn vừa xuất-nhập liên tục</div>
+      </div>
+    </div>
+    <div class="ribbon-actions">
+      <a class="btn sm" href="index.html">← Trang chủ</a>
+      <a class="btn sm" href="kien_truc_su_4d.html">📐 Công Trình Sư 4D</a>
+      <a class="btn sm" href="bim_kho_lab.html">🧊 Kho 12 Dãy</a>
+      <a class="btn sm" href="tham_dinh_lab.html" style="border-color:rgba(251,191,36,0.55);color:#fde68a">🏆 Thẩm Định</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="explain-banner">
+    <b>💡 Tại sao dùng thuật toán "15-Puzzle có Ô Đệm"?</b> Khi tái cấu trúc kho đang chạy thật, nhiều ô cần hoán đổi chỗ cho nhau (nhưng không thể bỏ 2 món chung 1 hộp hay đổ ra sàn). Bộ giải AI sẽ <b>tạm gửi vật tư đang chắn đường vào Ô Đệm Trống (Buffer Slot)</b>, đẩy món sai vị trí về đúng chỗ, rồi đưa từ Ô Đệm vào ô vừa trống — bảo đảm <b>0 va chạm ở mọi bước trung gian</b>!
+  </div>
+
+  <div class="layout2">
+    <!-- LEFT: 15-PUZZLE WAREHOUSE MATRIX + BUFFER STAGING -->
+    <div>
+      <section class="card">
+        <div class="panel-title">
+          <span>🗺️ Bàn Cờ 16 Ô Kho Mẫu (F1 → F12 · Chạm ô hoặc bấm Giải Tự Động)</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn sm amb" onclick="resetPuzzle('messy')">↺ Kịch bản Hỗn Loạn</button>
+            <button class="btn sm rose" onclick="resetPuzzle('deadlock')">🔒 Kịch bản Đổi Chéo (Kẹt 100%)</button>
+          </div>
+        </div>
+
+        <div class="board-grid" id="boardGrid"></div>
+
+        <div class="buffer-tray">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <b style="font-size:12.5px;color:#ddd6fe">🛟 Vùng Ô Đệm Chuyển Tiếp (Buffer Slots — Rổ Chờ An Toàn)</b>
+            <span class="tag sim">Không bao giờ để quá 1 mã / ô</span>
+          </div>
+          <div class="buffer-grid" id="bufferGrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT: STEP-BY-STEP SOLVER + TIMELINE + TEAM WORK ORDER -->
+    <div>
+      <section class="card">
+        <div class="panel-title">
+          <span>🤖 Bộ Giải Chuỗi Nước Đi 15-Puzzle (0 Va Chạm)</span>
+          <span class="tag ok" id="collisionGuardTag">✅ Bảo vệ va chạm: BẬT</span>
+        </div>
+
+        <div class="kpi-grid" id="puzzleKpis"></div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px">
+          <button class="btn pri" style="flex:1" id="btnSolvePuzzle" onclick="solvePuzzleSequence()">🧩 AI Lập Chuỗi Nước Đi</button>
+          <button class="btn vio" id="btnPlayTour" onclick="togglePlayMoves()" disabled>🎬 Tự Chạy Từng Bước</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px">
+          <button class="btn sm" style="flex:1" id="btnPrevMove" onclick="stepBackward()" disabled>⏮ Lùi 1 bước</button>
+          <button class="btn sm grn" style="flex:1" id="btnNextMove" onclick="stepForward()" disabled>▶ Tiến 1 bước</button>
+        </div>
+
+        <div class="step-list" id="moveStepsList">
+          <div class="step-row">Bấm <b>🧩 AI Lập Chuỗi Nước Đi</b> để xem từng thao tác đẩy ô chính xác cho đội kho làm theo không bị rối!</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-title">
+          <span>📋 Phiếu Lệnh Chuyển Kệ Cho Đội Kho (CSV Mô Phỏng)</span>
+          <div style="display:flex;gap:5px">
+            <button class="btn sm grn" onclick="downloadWorkOrderCsv()">📥 Tải CSV Lệnh</button>
+            <button class="btn sm pri" onclick="copyWorkOrderCsv()">📋 Copy</button>
+          </div>
+        </div>
+        <textarea class="csv-out" id="workOrderCsvBox" rows="6" readonly></textarea>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== 1. REALISTIC WAREHOUSE PUZZLE SCENARIOS (100% SAMPLE DATA) ====== */
+/* Rules:
+   - Heavy items (>20 kg) MUST sit in Tier 1..2
+   - Chemical items (hazard=true) MUST sit in Aisle F9..F10
+   - Hot frequency items (freq>=8.5) SHOULD sit in F1..F3
+   - Zero overload (>maxKg) allowed
+   - Every intermediate state MUST leave <= 1 item in every rack slot or Buffer slot
+*/
+function cloneBoard(b){
+  return {
+    slots: b.slots.map(function(s){
+      return {
+        id:s.id, aisleNum:s.aisleNum, tier:s.tier, maxKg:s.maxKg, zone:s.zone, isBuffer:!!s.isBuffer,
+        item: s.item ? {sku:s.item.sku, name:s.item.name, kg:s.item.kg, freq:s.item.freq, hazard:!!s.item.hazard} : null
+      };
+    })
+  };
+}
+
+function makeScenario(kind){
+  var slots = [
+    {id:"F1.1.1.1", aisleNum:1, tier:1, maxKg:220, zone:"Nóng T1", item:null},
+    {id:"F1.1.1.2", aisleNum:1, tier:1, maxKg:220, zone:"Nóng T1", item:null},
+    {id:"F1.1.3.1", aisleNum:1, tier:3, maxKg:120, zone:"Cao T3", item:null},
+    {id:"F1.2.1.1", aisleNum:1, tier:1, maxKg:220, zone:"Nóng T1", item:null},
+
+    {id:"F2.1.1.1", aisleNum:2, tier:1, maxKg:220, zone:"Nóng T1", item:null},
+    {id:"F2.1.2.1", aisleNum:2, tier:2, maxKg:160, zone:"Nóng T2", item:null},
+    {id:"F3.1.4.2", aisleNum:3, tier:4, maxKg:80,  zone:"Cao T4", item:null},
+    {id:"F4.1.1.1", aisleNum:4, tier:1, maxKg:220, zone:"Giữa T1", item:null},
+
+    {id:"F5.2.1.1", aisleNum:5, tier:1, maxKg:220, zone:"Giữa T1", item:null},
+    {id:"F6.1.3.2", aisleNum:6, tier:3, maxKg:120, zone:"Cao T3", item:null},
+    {id:"F8.1.2.1", aisleNum:8, tier:2, maxKg:160, zone:"Xa T2", item:null},
+    {id:"F9.1.1.1", aisleNum:9, tier:1, maxKg:220, zone:"Hóa chất", item:null},
+
+    {id:"F9.2.2.1", aisleNum:9, tier:2, maxKg:160, zone:"Hóa chất", item:null},
+    {id:"F10.1.1.1",aisleNum:10,tier:1, maxKg:220, zone:"Hóa chất", item:null},
+    {id:"F11.1.2.1",aisleNum:11,tier:2, maxKg:160, zone:"Dự phòng", item:null},
+    {id:"F12.1.3.1",aisleNum:12,tier:3, maxKg:120, zone:"Dự phòng", item:null},
+
+    /* Dedicated Buffer Staging Slots (empty initially, safe temporary parking) */
+    {id:"BUF-01", aisleNum:1, tier:1, maxKg:260, zone:"Ô Đệm 1", isBuffer:true, item:null},
+    {id:"BUF-02", aisleNum:1, tier:1, maxKg:260, zone:"Ô Đệm 2", isBuffer:true, item:null}
+  ];
+
+  if(kind === "deadlock"){
+    /* Intentional 4-way cycle + full front rack so direct moves without Buffer are impossible! */
+    slots[0].item  = {sku:"MAU-HC1", name:"Dung môi Can 20L (Sai chỗ ở F1)", kg:22, freq:4.0, hazard:true};
+    slots[11].item = {sku:"MAU-QH1", name:"Que hàn 308 (Bị đẩy xa F9)", kg:45, freq:9.6, hazard:false};
+    slots[2].item  = {sku:"MAU-MT1", name:"Motor nặng 55kg (Sai Tầng 3)", kg:55, freq:6.2, hazard:false};
+    slots[4].item  = {sku:"MAU-CB1", name:"Cảm biến nhẹ 3kg (Chiếm T1)", kg:3,  freq:5.0, hazard:false};
+    slots[5].item  = {sku:"MAU-HC2", name:"Chất tẩy công nghiệp (Sai F2)", kg:24, freq:4.5, hazard:true};
+    slots[13].item = {sku:"MAU-VL1", name:"Van Festo Hot (Bị kẹt F10)", kg:6,  freq:9.4, hazard:false};
+    slots[6].item  = {sku:"MAU-DK1", name:"Khớp nối nặng 28kg (Sai T4)", kg:28, freq:7.1, hazard:false};
+    slots[7].item  = {sku:"MAU-RD1", name:"Ron cao su nhẹ 2kg (Chiếm T1)", kg:2,  freq:3.5, hazard:false};
+    slots[1].item  = {sku:"MAU-CN1", name:"Co nối 6R10 Hot (Đúng F1)", kg:5,  freq:9.5, hazard:false};
+    slots[3].item  = {sku:"MAU-OG1", name:"Ống hơi PU8 (Đúng F1)", kg:12, freq:8.8, hazard:false};
+    slots[8].item  = {sku:"MAU-BT1", name:"Vòng bi SKF (Đúng F5)", kg:18, freq:6.5, hazard:false};
+    slots[12].item = {sku:"MAU-HC3", name:"Dầu bôi trơn (Đúng F9)", kg:20, freq:4.2, hazard:true};
+    /* Notice F1..F4 lower tiers + F9-F10 are completely blocked by swaps -> requires BUF-01 / BUF-02! */
+  } else {
+    /* Messy day-to-day warehouse with scattered flaws + 2 empty reserve slots */
+    slots[0].item  = {sku:"MAU-QH1", name:"Que hàn KST-308 (Quá tải 260kg!)", kg:260, freq:9.6, hazard:false};
+    slots[2].item  = {sku:"MAU-MT1", name:"Motor 45kW (Nặng 58kg ở Tầng 3)", kg:58, freq:6.0, hazard:false};
+    slots[5].item  = {sku:"MAU-HC1", name:"Dung môi Can 20L (Ở sai dãy F2)", kg:22, freq:4.4, hazard:true};
+    slots[6].item  = {sku:"MAU-DC2", name:"Hộp giảm tốc (Nặng 32kg ở Tầng 4)", kg:32, freq:5.5, hazard:false};
+    slots[10].item = {sku:"MAU-VL1", name:"Van Festo Hot (Nằm xa ở F8)", kg:6, freq:9.5, hazard:false};
+    slots[11].item = {sku:"MAU-CN1", name:"Co nối nhanh Hot (Lẫn khu F9)", kg:5, freq:9.2, hazard:false};
+    slots[4].item  = {sku:"MAU-CB1", name:"Cảm biến nhẹ (Đang chiếm Tầng 1)", kg:3, freq:4.8, hazard:false};
+    slots[3].item  = {sku:"MAU-BL1", name:"Bulong thép (Đúng F1)", kg:30, freq:8.4, hazard:false};
+    slots[8].item  = {sku:"MAU-BT1", name:"Vòng bi 6205 (Đúng F5)", kg:14, freq:6.6, hazard:false};
+    slots[13].item = {sku:"MAU-HC2", name:"Dầu thủy lực (Đúng F10)", kg:25, freq:4.0, hazard:true};
+    slots[9].item  = {sku:"MAU-RB1", name:"Relay điện 24V (Đúng T3)", kg:4, freq:6.2, hazard:false};
+  }
+  return { slots: slots };
+}
+
+/* ====== 2. CONSTRAINT CHECKER & GOAL ASSIGNER ====== */
+function isItemValidInSlot(item, slot){
+  if(!item) return {ok:true, reason:""};
+  if(slot.isBuffer) return {ok:false, reason:"Đang nằm tạm ở Ô Đệm"};
+  if(item.kg > slot.maxKg) return {ok:false, reason:"Quá tải " + item.kg + "/" + slot.maxKg + "kg"};
+  if(item.kg > 20 && slot.tier >= 3) return {ok:false, reason:"Nặng " + item.kg + "kg ở Tầng " + slot.tier};
+  if(item.hazard && (slot.aisleNum < 9 || slot.aisleNum > 10)) return {ok:false, reason:"Hóa chất chưa về F9–F10"};
+  if(item.freq >= 8.5 && slot.aisleNum > 4) return {ok:false, reason:"Hàng nóng nhưng nằm xa F" + slot.aisleNum};
+  return {ok:true, reason:"Đạt chuẩn"};
+}
+
+function countBoardIssues(board){
+  var issues = 0, occupied = 0, inBuffer = 0;
+  board.slots.forEach(function(sl){
+    if(!sl.item) return;
+    occupied++;
+    if(sl.isBuffer){ inBuffer++; issues++; return; }
+    if(!isItemValidInSlot(sl.item, sl).ok) issues++;
+  });
+  return { issues: issues, occupied: occupied, inBuffer: inBuffer };
+}
+
+/* Split any physically oversized lot (>220kg) onto an empty/buffer slot first before cycle resolution */
+function computeGoalAssignment(board){
+  var rackSlots = board.slots.filter(function(s){ return !s.isBuffer; });
+  var items = [];
+  board.slots.forEach(function(s){
+    if(!s.item) return;
+    if(s.item.kg > 220){
+      var half = Math.round(s.item.kg / 2);
+      items.push({sku:s.item.sku, name:s.item.name.replace(/\(.*?\)/,"(Nửa A)"), kg:half, freq:s.item.freq, hazard:s.item.hazard, splitFrom:s.id, isSplitHalf:false});
+      items.push({sku:s.item.sku+"-B", name:s.item.name.replace(/\(.*?\)/,"(Tách B)"), kg:half, freq:s.item.freq, hazard:s.item.hazard, splitFrom:s.id, isSplitHalf:true});
+    } else {
+      items.push({sku:s.item.sku, name:s.item.name, kg:s.item.kg, freq:s.item.freq, hazard:s.item.hazard, origSlot:s.id});
+    }
+  });
+
+  /* Assign each item a best valid target rack slot ID */
+  items.sort(function(a, b){
+    return (b.hazard?1:0)-(a.hazard?1:0) || (b.freq - a.freq) || (b.kg - a.kg);
+  });
+
+  var usedSlot = {};
+  var goalBySlot = {}; /* targetSlotId -> item */
+  for(var i=0;i<items.length;i++){
+    var it = items[i];
+    /* Prefer keeping item in its original slot if already valid */
+    if(it.origSlot && !usedSlot[it.origSlot]){
+      var origS = rackSlots.filter(function(r){ return r.id === it.origSlot; })[0];
+      if(origS && isItemValidInSlot(it, origS).ok){
+        usedSlot[origS.id] = true;
+        goalBySlot[origS.id] = it;
+        continue;
+      }
+    }
+    var bestR = null, bestScore = -1e9;
+    for(var r=0;r<rackSlots.length;r++){
+      var cand = rackSlots[r];
+      if(usedSlot[cand.id]) continue;
+      if(!isItemValidInSlot(it, cand).ok) continue;
+      var score = (it.freq * (13 - cand.aisleNum)) + (cand.tier <= 2 && it.kg > 20 ? 35 : 0) - cand.aisleNum * 2;
+      if(cand.id === it.origSlot) score += 200;
+      if(score > bestScore){ bestScore = score; bestR = cand; }
+    }
+    if(bestR){
+      usedSlot[bestR.id] = true;
+      goalBySlot[bestR.id] = it;
+    }
+  }
+  return goalBySlot;
+}
+
+/* ====== 3. CYCLE-SAFE 15-PUZZLE MOVE GENERATOR (NEVER DOUBLE-OCCUPIES ANY SLOT) ====== */
+function generate15PuzzlePlan(startBoard){
+  var sim = cloneBoard(startBoard);
+  var moves = [];
+
+  function findSlot(id){
+    for(var i=0;i<sim.slots.length;i++) if(sim.slots[i].id === id) return sim.slots[i];
+    return null;
+  }
+  function findEmptyBuffer(){
+    for(var i=0;i<sim.slots.length;i++) if(sim.slots[i].isBuffer && !sim.slots[i].item) return sim.slots[i];
+    return null;
+  }
+  function findAnyEmptyRackOrBuffer(){
+    var emptyRack = null;
+    for(var i=0;i<sim.slots.length;i++){
+      if(!sim.slots[i].item){
+        if(sim.slots[i].isBuffer) return sim.slots[i];
+        if(!emptyRack) emptyRack = sim.slots[i];
+      }
+    }
+    return emptyRack;
+  }
+  function applyMove(type, fromId, toId, reason){
+    var sFrom = findSlot(fromId), sTo = findSlot(toId);
+    if(!sFrom || !sFrom.item || !sTo) throw new Error("Invalid puzzle move " + fromId + "->" + toId);
+    if(type === "SPLIT_HALF"){
+      if(sTo.item) throw new Error("Collision on SPLIT_HALF target " + toId);
+      var halfKg = Math.round(sFrom.item.kg / 2);
+      sFrom.item.kg = halfKg;
+      sFrom.item.name = sFrom.item.name.replace(/\(.*?\)/,"(Đã chia nửa " + halfKg + "kg)");
+      sTo.item = {sku:sFrom.item.sku+"-B", name:"Tách nửa lô từ " + fromId + " (" + halfKg + "kg)", kg:halfKg, freq:sFrom.item.freq, hazard:sFrom.item.hazard};
+      moves.push({step:moves.length+1, type:"TÁCH LÔ 15-PUZZLE", sku:sTo.item.sku, from:fromId, to:toId, reason:reason, snapshot:cloneBoard(sim)});
+      return;
+    }
+    if(sTo.item) throw new Error("COLLISION: slot " + toId + " already occupied during step " + (moves.length+1));
+    var moved = sFrom.item;
+    sFrom.item = null;
+    sTo.item = moved;
+    moves.push({step:moves.length+1, type:type, sku:moved.sku, from:fromId, to:toId, reason:reason, snapshot:cloneBoard(sim)});
+  }
+
+  /* Step A: Split any overloaded slot (>220kg) into Buffer/Empty first */
+  sim.slots.forEach(function(sl){
+    if(sl.item && sl.item.kg > sl.maxKg){
+      var emp = findAnyEmptyRackOrBuffer();
+      if(emp){
+        applyMove("SPLIT_HALF", sl.id, emp.id, "Giảm tải " + sl.id + " về ngưỡng an toàn");
+      }
+    }
+  });
+
+  /* Step B: Build target layout keyed by SKU */
+  var goalBySlot = computeGoalAssignment(sim);
+  var targetOfSku = {};
+  Object.keys(goalBySlot).forEach(function(slotId){
+    targetOfSku[goalBySlot[slotId].sku] = slotId;
+  });
+
+  /* Step C: Resolve every misplaced item cleanly; break permutation cycles via BUF-01 / BUF-02 */
+  var guard = 0;
+  while(guard < 80){
+    guard++;
+    /* Collect slots whose current SKU is NOT at its target slot */
+    var misplaced = [];
+    sim.slots.forEach(function(sl){
+      if(sl.item && targetOfSku[sl.item.sku] && targetOfSku[sl.item.sku] !== sl.id){
+        misplaced.push(sl);
+      }
+    });
+    if(misplaced.length === 0) break;
+
+    /* Priority 1: move any misplaced item (including items in Buffer!) whose target slot is EMPTY right now */
+    var directMoved = false;
+    for(var m=0;m<misplaced.length;m++){
+      var src = misplaced[m];
+      var dstId = targetOfSku[src.item.sku];
+      var dst = findSlot(dstId);
+      if(dst && !dst.item){
+        var verb = src.isBuffer ? "TRẢ TỪ ĐỆM" : "ĐẨY THẲNG";
+        applyMove(verb, src.id, dst.id, "Đưa " + src.item.sku + " về đúng vị trí " + dst.id);
+        directMoved = true;
+        break;
+      }
+    }
+    if(directMoved) continue;
+
+    /* Priority 2: All target slots are blocked (a cycle!). Park 1 blocking rack item into an empty Buffer (or empty rack) to unlock the cycle */
+    var blocker = misplaced.filter(function(s){ return !s.isBuffer; })[0] || misplaced[0];
+    var park = findEmptyBuffer() || findAnyEmptyRackOrBuffer();
+    if(!park) break;
+    applyMove("ĐẨY VÀO ĐỆM", blocker.id, park.id, "Mở khóa vòng đổi chéo bằng cách tạm gửi " + blocker.item.sku + " vào " + park.id);
+  }
+
+  return { moves: moves, finalBoard: sim };
+}
+
+/* ====== 4. UI STATE & RENDERING ====== */
+var pState = {
+  scenario: "messy",
+  startBoard: null,
+  currentBoard: null,
+  moves: [],
+  cursor: -1, /* -1 = startBoard; k = moves[k].snapshot */
+  timer: null
+};
+
+function resetPuzzle(kind){
+  stopPlayMoves();
+  pState.scenario = kind || "messy";
+  pState.startBoard = makeScenario(pState.scenario);
+  pState.currentBoard = cloneBoard(pState.startBoard);
+  pState.moves = [];
+  pState.cursor = -1;
+  renderPuzzleUI();
+}
+
+function solvePuzzleSequence(){
+  stopPlayMoves();
+  var base = cloneBoard(pState.startBoard);
+  var plan = generate15PuzzlePlan(base);
+  pState.moves = plan.moves;
+  pState.cursor = -1;
+  pState.currentBoard = base;
+  renderPuzzleUI();
+}
+
+function goToMoveIndex(idx){
+  if(idx < -1) idx = -1;
+  if(idx >= pState.moves.length) idx = pState.moves.length - 1;
+  pState.cursor = idx;
+  pState.currentBoard = (idx === -1) ? cloneBoard(pState.startBoard) : cloneBoard(pState.moves[idx].snapshot);
+  renderPuzzleUI();
+}
+function stepForward(){
+  if(pState.cursor < pState.moves.length - 1) goToMoveIndex(pState.cursor + 1);
+  else stopPlayMoves();
+}
+function stepBackward(){
+  if(pState.cursor >= 0) goToMoveIndex(pState.cursor - 1);
+}
+
+function stopPlayMoves(){
+  if(pState.timer){ clearInterval(pState.timer); pState.timer = null; }
+  var btn = typeof document !== "undefined" ? document.getElementById("btnPlayTour") : null;
+  if(btn) btn.textContent = "🎬 Tự Chạy Từng Bước";
+}
+function togglePlayMoves(){
+  if(pState.timer){ stopPlayMoves(); return; }
+  if(pState.cursor >= pState.moves.length - 1) goToMoveIndex(-1);
+  var btn = typeof document !== "undefined" ? document.getElementById("btnPlayTour") : null;
+  if(btn) btn.textContent = "⏸ Dừng Chạy";
+  pState.timer = setInterval(function(){
+    if(pState.cursor >= pState.moves.length - 1) stopPlayMoves();
+    else stepForward();
+  }, 950);
+}
+
+function buildWorkOrderCsv(){
+  var lines = ["Buoc,Loai_Thao_Tac,Ma_SKU_Mau,Tu_O,Den_O,Ly_Do,Trang_Thai"];
+  if(!pState.moves.length){
+    lines.push("0,CHUA_LAP_CHUOI,-,-,-,-,MO_PHONG_CHO_DUYET");
+  } else {
+    pState.moves.forEach(function(mv){
+      lines.push([mv.step, mv.type, mv.sku, mv.from, mv.to, '"' + mv.reason + '"', "MO_PHONG_CHO_DUYET"].join(","));
+    });
+  }
+  return lines.join("\n");
+}
+
+function downloadWorkOrderCsv(){
+  if(typeof Blob === "undefined" || typeof document === "undefined") return;
+  var blob = new Blob(["\uFEFF" + buildWorkOrderCsv()], {type:"text/csv;charset=utf-8;"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "lenh_chuyen_ke_15_puzzle.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+}
+function copyWorkOrderCsv(){
+  var el = document.getElementById("workOrderCsvBox");
+  if(el && typeof navigator !== "undefined" && navigator.clipboard) navigator.clipboard.writeText(el.value);
+}
+
+function renderSlotTileHtml(sl, curMove){
+  var isSrc = curMove && curMove.from === sl.id;
+  var isDst = curMove && curMove.to === sl.id;
+  var cls = "slot-tile";
+  if(!sl.item) cls += " empty";
+  else {
+    var chk = isItemValidInSlot(sl.item, sl);
+    cls += chk.ok ? " ok" : (sl.isBuffer ? " warn" : " issue");
+  }
+  if(isSrc) cls += " hl-src";
+  if(isDst) cls += " hl-dst";
+
+  var badge = !sl.item ? "TRỐNG" : (sl.isBuffer ? "ĐANG ĐỆM" : isItemValidInSlot(sl.item, sl).reason);
+  var body = sl.item
+    ? ('<div class="tile-name">' + sl.item.name + '</div><div class="tile-meta">' + sl.item.sku + ' · ' + sl.item.kg + '/' + sl.maxKg + 'kg</div>')
+    : ('<div class="tile-name" style="color:#64748b">Ô trống sẵn sàng</div><div class="tile-meta">Max ' + sl.maxKg + 'kg · ' + sl.zone + '</div>');
+
+  return '<div class="' + cls + '">' +
+    '<div class="tile-top"><span class="tile-code">' + sl.id + '</span><span class="tile-badge">' + badge + '</span></div>' +
+    body +
+  '</div>';
+}
+
+function renderPuzzleUI(){
+  var b = pState.currentBoard;
+  var curMove = (pState.cursor >= 0 && pState.moves[pState.cursor]) ? pState.moves[pState.cursor] : null;
+  var rackSlots = b.slots.filter(function(s){ return !s.isBuffer; });
+  var bufSlots = b.slots.filter(function(s){ return !!s.isBuffer; });
+
+  var gEl = document.getElementById("boardGrid");
+  if(gEl) gEl.innerHTML = rackSlots.map(function(s){ return renderSlotTileHtml(s, curMove); }).join("");
+  var bEl = document.getElementById("bufferGrid");
+  if(bEl) bEl.innerHTML = bufSlots.map(function(s){ return renderSlotTileHtml(s, curMove); }).join("");
+
+  var counts = countBoardIssues(b);
+  var kEl = document.getElementById("puzzleKpis");
+  if(kEl){
+    kEl.innerHTML =
+      '<div class="kpi"><div class="k">Lỗi Vị Trí / Tải</div><div class="v" style="color:' + (counts.issues ? "#fb7185" : "#34d399") + '">' + counts.issues + '</div><div class="d">Mục tiêu cuối: 0 lỗi</div></div>' +
+      '<div class="kpi"><div class="k">Tổng Nước Đi Dời</div><div class="v" style="color:#7dd3fc">' + (pState.cursor+1) + ' / ' + pState.moves.length + '</div><div class="d">Chuỗi giải 15-Puzzle</div></div>' +
+      '<div class="kpi"><div class="k">Đang Gửi Ô Đệm</div><div class="v" style="color:#ddd6fe">' + counts.inBuffer + ' / 2</div><div class="d">Tạm đậu không va chạm</div></div>';
+  }
+
+  var tag = document.getElementById("puzzleStateTag");
+  if(tag) tag.textContent = "Bước: " + (pState.cursor+1) + " / " + pState.moves.length + (counts.issues === 0 ? " · ✅ Hoàn tất 0 lỗi!" : " · Đang tối ưu");
+
+  var mEl = document.getElementById("moveStepsList");
+  if(mEl){
+    if(!pState.moves.length){
+      mEl.innerHTML = '<div class="step-row">Bấm <b>🧩 AI Lập Chuỗi Nước Đi</b> để AI giải bài toán dời ô qua Ô Đệm!</div>';
+    } else {
+      mEl.innerHTML = pState.moves.map(function(mv, idx){
+        var rcls = "step-row" + (idx === pState.cursor ? " cur" : (idx < pState.cursor ? " done" : ""));
+        return '<div class="' + rcls + '" onclick="goToMoveIndex(' + idx + ')">' +
+          '<b>Bước ' + mv.step + ' [' + mv.type + ']:</b> <code>' + mv.from + '</code> ➔ <code>' + mv.to + '</code><br>' +
+          '<span style="color:#cbd5e1">' + mv.reason + '</span>' +
+        '</div>';
+      }).join("");
+    }
+  }
+
+  var bPlay = document.getElementById("btnPlayTour"); if(bPlay) bPlay.disabled = !pState.moves.length;
+  var bPrev = document.getElementById("btnPrevMove"); if(bPrev) bPrev.disabled = pState.cursor < 0;
+  var bNext = document.getElementById("btnNextMove"); if(bNext) bNext.disabled = pState.cursor >= pState.moves.length - 1;
+
+  var csvEl = document.getElementById("workOrderCsvBox");
+  if(csvEl) csvEl.value = buildWorkOrderCsv();
+}
+
+resetPuzzle("messy");
+
+if(typeof document !== "undefined" && document.addEventListener){
+  document.addEventListener("DOMContentLoaded", renderPuzzleUI);
+}
+
+if(typeof globalThis !== "undefined"){
+  globalThis.__PUZZLE_15_TEST__ = {
+    pState: pState,
+    resetPuzzle: resetPuzzle,
+    solvePuzzleSequence: solvePuzzleSequence,
+    stepForward: stepForward,
+    stepBackward: stepBackward,
+    goToMoveIndex: goToMoveIndex,
+    countBoardIssues: countBoardIssues,
+    buildWorkOrderCsv: buildWorkOrderCsv
+  };
+}
+</script>
+</body>
+</html>

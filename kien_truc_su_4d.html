@@ -231,7 +231,8 @@
     </div>
     <div class="ribbon-actions">
       <a class="btn sm" href="index.html" style="text-decoration:none">← Trang chủ</a>
-      <a class="btn sm" href="bim_kho_lab.html" style="text-decoration:none">🧊 Kho 12 Dãy</a>
+      <a class="btn sm" href="tai_sap_xep_15_puzzle.html" style="text-decoration:none;border-color:rgba(56,189,248,0.55);color:#bae6fd">🧩 15-Puzzle</a>
+      <a class="btn sm" href="bim_kho_lab.html" style="text-decoration:none">🧊 12 Dãy</a>
       <a class="btn sm" href="tham_dinh_lab.html" style="text-decoration:none;border-color:rgba(251,191,36,0.55);color:#fde68a">🏆 Thẩm Định</a>
       <button class="btn amb" onclick="toggleAutoTour()" id="btnAutoTour">🎬 Ngắm Tự Động</button>
       <button class="btn pri" onclick="togglePlay4D()" id="btnPlay4D">▶ 4D</button>
@@ -331,9 +332,13 @@
       <div class="vp-hud">
         <div class="vp-badge" id="archHudLeft">Đang khởi tạo mô hình BIM từ đất trống...</div>
         <div class="vp-badge" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe">
-          Kéo xoay 3D · Chọn giai đoạn 4D bên dưới để xem thi công
+          Kéo xoay 3D · Chạm vào bất kỳ hộp màu nào để soi ô &amp; vật tư
         </div>
       </div>
+    </div>
+
+    <div id="archSlotInspector" style="padding:7px 11px;background:rgba(10,18,38,0.96);border-top:1px solid var(--line2);font-size:12px;color:#e0f2fe">
+      🔎 <b>Soi ô 3D:</b> Chạm vào 1 hộp bất kỳ trên khung 3D để xem mã ô, giới hạn tải &amp; vật tư đang xếp.
     </div>
 
     <div class="timeline-4d">
@@ -860,6 +865,8 @@ var state = {
   phase4D: 4,
   playing4D: false,
   playTimer: null,
+  selectedSlotId: "",
+  hitRegions: [],
   cam: { yaw: 0.65, pitch: 0.54, zoom: 1.0, panX: 0, panY: 14 }
 };
 
@@ -991,6 +998,7 @@ function renderArch3D(){
   }
 
   /* Phase >= 2: Racks + Phase >= 4: Live CSV Items */
+  state.hitRegions = [];
   if(ph >= 2 && (isArchLayerOn("racks") || isArchLayerOn("items"))){
     var drawList = [];
     for(var i=0;i<d.slots.length;i++){
@@ -1014,9 +1022,12 @@ function renderArch3D(){
       } else {
         continue;
       }
-      ctx.lineWidth = 1;
+      var isSel = state.selectedSlotId === sl.id;
+      if(isSel) ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = isSel ? 2.5 : 1;
       ctx.fillRect(cp.x - bw, cp.y - bh, bw*2, bh*2);
       ctx.strokeRect(cp.x - bw, cp.y - bh, bw*2, bh*2);
+      state.hitRegions.push({id:sl.id, x:cp.x-bw, y:cp.y-bh, w:bw*2, h:bh*2});
     }
   }
 
@@ -1177,6 +1188,7 @@ function renderAllArch(){
   renderBoqAndChecks();
   renderIngestPanel();
   renderSopAndBlueprint();
+  renderSlotInspectorBar();
   return renderArch3D();
 }
 
@@ -1442,17 +1454,49 @@ function toggleHelpModal(open){
   if(el) el.className = "modal-bg" + (open ? " open" : "");
 }
 
+function renderSlotInspectorBar(){
+  var el = typeof document !== "undefined" ? document.getElementById("archSlotInspector") : null;
+  if(!el) return;
+  if(!state.selectedSlotId){
+    var firstOcc = state.design.slots.filter(function(s){ return !!s.item; })[0] || state.design.slots[0];
+    if(firstOcc) state.selectedSlotId = firstOcc.id;
+  }
+  var found = state.design.slots.filter(function(s){ return s.id === state.selectedSlotId; })[0] || state.design.slots[0];
+  if(!found) return;
+  el.innerHTML = found.item
+    ? ('🔎 <b>Ô <code>' + found.id + '</code></b> (' + found.zone + ') · <b>' + found.item.sku + '</b> — ' + found.item.name + ' · Tải <b>' + found.item.kg + '/' + found.maxKg + ' kg</b> · ' + found.item.volL + '/' + found.capL + ' L' + (found.item.hazard ? ' · <span style="color:#fde68a">⚠️ Hóa chất</span>' : ''))
+    : ('🔎 <b>Ô <code>' + found.id + '</code></b> (' + found.zone + ') · Ô trống · Giới hạn max <b>' + found.maxKg + ' kg / ' + found.capL + ' L</b>');
+}
+
 function bindArchEvents(){
   var st = document.getElementById("archStage");
   if(!st) return;
-  var drag = false, lx = 0, ly = 0;
-  st.addEventListener("pointerdown", function(e){ drag = true; lx = e.clientX; ly = e.clientY; });
+  var drag = false, moved = false, lx = 0, ly = 0;
+  st.addEventListener("pointerdown", function(e){ drag = true; moved = false; lx = e.clientX; ly = e.clientY; });
   window.addEventListener("pointermove", function(e){
     if(!drag) return;
-    nudgeArchCam((e.clientX - lx) * 0.008, (e.clientY - ly) * 0.006);
+    var dx = e.clientX - lx, dy = e.clientY - ly;
+    if(Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+    nudgeArchCam(dx * 0.008, dy * 0.006);
     lx = e.clientX; ly = e.clientY;
   });
-  window.addEventListener("pointerup", function(){ drag = false; });
+  window.addEventListener("pointerup", function(e){
+    if(!drag) return;
+    drag = false;
+    if(!moved){
+      var rect = st.getBoundingClientRect();
+      var cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+      for(var i=state.hitRegions.length - 1; i>=0; i--){
+        var h = state.hitRegions[i];
+        if(cx >= h.x && cx <= h.x + h.w && cy >= h.y && cy <= h.y + h.h){
+          state.selectedSlotId = h.id;
+          renderArch3D();
+          renderSlotInspectorBar();
+          break;
+        }
+      }
+    }
+  });
   st.addEventListener("wheel", function(e){ e.preventDefault(); nudgeArchZoom(e.deltaY < 0 ? 0.08 : -0.08); }, {passive:false});
   window.addEventListener("resize", renderArch3D);
 }
