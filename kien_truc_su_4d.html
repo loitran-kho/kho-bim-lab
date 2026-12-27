@@ -230,18 +230,29 @@
       </div>
     </div>
     <div class="ribbon-actions">
-      <a class="btn sm" href="index.html" style="text-decoration:none">← Trang chủ Lab</a>
-      <a class="btn sm" href="bim_kho_lab.html" style="text-decoration:none">🧊 Kho 12 Dãy v1</a>
-      <button class="btn pri" onclick="togglePlay4D()" id="btnPlay4D">▶ Chạy Diễn Họa 4D</button>
-      <button class="btn vio" onclick="switchRightTab('ingest');setMobView('ai')">📥 Đổ Dữ Liệu CSV</button>
-      <button class="btn grn" onclick="toggleHelpModal(true)">🧪 Test Nhanh</button>
+      <a class="btn sm" href="index.html" style="text-decoration:none">← Trang chủ</a>
+      <a class="btn sm" href="bim_kho_lab.html" style="text-decoration:none">🧊 Kho 12 Dãy</a>
+      <a class="btn sm" href="tham_dinh_lab.html" style="text-decoration:none;border-color:rgba(251,191,36,0.55);color:#fde68a">🏆 Thẩm Định</a>
+      <button class="btn amb" onclick="toggleAutoTour()" id="btnAutoTour">🎬 Ngắm Tự Động</button>
+      <button class="btn pri" onclick="togglePlay4D()" id="btnPlay4D">▶ 4D</button>
+      <button class="btn vio" onclick="switchRightTab('ingest');setMobView('ai')">📥 Đổ CSV</button>
+      <button class="btn grn" onclick="toggleHelpModal(true)">🧪 Test</button>
+    </div>
+  </div>
+
+  <!-- AUTO-PILOT TOUR NARRATOR STRIP (For passive viewing mode) -->
+  <div id="tourStrip" style="display:none;background:rgba(124,58,237,0.22);border-top:1px solid rgba(167,139,250,0.45);padding:6px 12px;font-size:12px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <div id="tourCaption" style="color:#f5f3ff;font-weight:700">🎬 Sẵn sàng trình diễn toàn trình cho bạn ngồi ngắm...</div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="btn sm pri" onclick="advanceTourStep()">⏭ Bước kế</button>
+      <button class="btn sm rose" onclick="stopAutoTour()">⏹ Dừng</button>
     </div>
   </div>
 
   <nav class="mob-nav" aria-label="Chuyển vùng trên điện thoại">
     <button class="mob-tab active" data-mob="view" onclick="setMobView('view')">🧊 Mô Hình 4D</button>
-    <button class="mob-tab" data-mob="layers" onclick="setMobView('layers')">📐 Thông Số &amp; Lớp</button>
-    <button class="mob-tab" data-mob="ai" onclick="setMobView('ai')">🤖 Đổ Data &amp; Quy Trình</button>
+    <button class="mob-tab" data-mob="layers" onclick="setMobView('layers')">📐 Lớp &amp; Cỡ</button>
+    <button class="mob-tab" data-mob="ai" onclick="setMobView('ai')">🤖 Đổ Data &amp; Fix</button>
   </nav>
 </header>
 
@@ -376,7 +387,12 @@
       </div>
 
       <div class="subcard">
-        <label class="field-lbl" for="csvInputBox">Dán dữ liệu CSV (SKU, Tên, Nhóm, Kg, Thể tích L, Tần suất, Hóa chất 0/1):</label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">
+          <label class="field-lbl" for="csvInputBox" style="margin:0">Dữ liệu CSV (xử lý 100% trên máy bạn):</label>
+          <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none" onchange="handleCsvFileUpload(this)">
+          <button class="btn sm vio" onclick="document.getElementById('csvFileInput').click()">📂 Chọn file .CSV từ máy</button>
+        </div>
+        <div id="csvPrivacyNote" style="font-size:10.5px;color:#a7f3d0;margin-bottom:5px">🛡️ Bộ lọc bảo mật: Tự động bỏ qua cột Giá, PO, Tên người, CCCD khi đọc CSV.</div>
         <textarea class="csv-in" id="csvInputBox" rows="6"></textarea>
         <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
           <button class="btn pri" style="flex:1" onclick="analyzeIngestedCsv()">🔍 Đổ Dữ Liệu &amp; Chẩn Đoán</button>
@@ -403,8 +419,11 @@
       <div id="sopList" style="display:flex;flex-direction:column;gap:7px"></div>
 
       <div class="panel-title">
-        <span>📦 Hồ Sơ Công Trình Sư (JSON Blueprint)</span>
-        <button class="btn sm pri" onclick="copyBlueprintJson()">📋 Copy JSON</button>
+        <span>📦 Hồ Sơ Công Trình Sư &amp; Xuất File</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn sm grn" onclick="downloadSlotPlanCsv()">📥 Tải CSV Ô Kệ</button>
+          <button class="btn sm pri" onclick="copyBlueprintJson()">📋 Copy JSON</button>
+        </div>
       </div>
       <textarea class="csv-in" id="blueprintJsonBox" rows="5" readonly></textarea>
     </div>
@@ -479,38 +498,108 @@ var CSV_SAMPLES = {
 "QT-10,Cum bom cao ap (Mau),Dien/Co,155,148,6.6,0"
 };
 
-/* Expand each CSV category into realistic multi-lot inventory demand for simulation */
+/* RFC4180 CSV line splitter resilient to unquoted inch marks (e.g. 1/8") */
+function splitCsvLine(line, sep){
+  var out = [], cur = "", inQ = false, atStart = true;
+  for(var i=0;i<line.length;i++){
+    var ch = line[i];
+    if(atStart && !inQ && ch === '"'){
+      inQ = true;
+      atStart = false;
+    } else if(inQ && ch === '"'){
+      if(line[i+1] === '"'){ cur += '"'; i++; }
+      else if(i + 1 === line.length || line[i+1] === sep){ inQ = false; }
+      else { cur += '"'; }
+    } else if(ch === sep && !inQ){
+      out.push(cur.trim());
+      cur = "";
+      atStart = true;
+    } else {
+      cur += ch;
+      if(ch !== " " && ch !== "\t") atStart = false;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+var PRIVATE_COL_RE = /(gia|don_?gia|price|cost|tien|po\b|do\b|nguoi|thu_?kho|nhan_?vien|cccd|cmnd|sdt|phone|email|ncc|nha_?cung)/i;
+
+function foldHeader(s){
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_");
+}
+
+/* Expand each CSV category into realistic multi-lot inventory demand; strip sensitive columns */
 function parseIngestedCsv(text){
-  var lines = String(text || "").split(/\r?\n/);
+  var cleanTxt = String(text || "").replace(/^\uFEFF/, "");
+  var lines = cleanTxt.split(/\r?\n/);
   var parsed = [];
   var badLines = [];
+  var strippedCols = [];
+  var colMap = null;
+
   for(var i=0;i<lines.length;i++){
     var raw = lines[i].trim();
     if(!raw) continue;
     var sep = raw.indexOf(";") >= 0 ? ";" : (raw.indexOf("\t") >= 0 ? "\t" : ",");
-    var cols = raw.split(sep).map(function(c){ return c.trim(); });
-    if(i === 0 && (cols[0].toLowerCase() === "sku" || cols[0].toLowerCase().indexOf("ma") === 0)){
-      continue;
+    var cols = splitCsvLine(raw, sep);
+
+    /* Detect header row (Vietnamese or English) and build header map + strip sensitive fields */
+    if(!colMap && i === 0){
+      var f0 = foldHeader(cols[0]);
+      var looksHeader = f0.indexOf("sku") >= 0 || f0.indexOf("ma") === 0 || cols.some(function(c){ return foldHeader(c).indexOf("ten") >= 0 || foldHeader(c) === "kg"; });
+      if(looksHeader){
+        colMap = { sku:0, name:1, family:2, kg:3, vol:4, freq:5, haz:6 };
+        cols.forEach(function(colName, idx){
+          var fk = foldHeader(colName);
+          if(PRIVATE_COL_RE.test(fk)){
+            strippedCols.push(colName);
+          } else if(fk.indexOf("sku") >= 0 || fk === "ma" || fk.indexOf("ma_vat") >= 0 || fk.indexOf("ma_kk") >= 0){
+            colMap.sku = idx;
+          } else if(fk.indexOf("ten") >= 0 || fk.indexOf("name") >= 0){
+            colMap.name = idx;
+          } else if(fk.indexOf("nhom") >= 0 || fk.indexOf("family") >= 0 || fk.indexOf("loai") >= 0){
+            colMap.family = idx;
+          } else if(fk === "kg" || fk.indexOf("can_nang") >= 0 || fk.indexOf("trong_luong") >= 0){
+            colMap.kg = idx;
+          } else if(fk.indexOf("the_tich") >= 0 || fk.indexOf("vol") >= 0){
+            colMap.vol = idx;
+          } else if(fk.indexOf("tan_suat") >= 0 || fk.indexOf("freq") >= 0 || fk.indexOf("xuat") >= 0){
+            colMap.freq = idx;
+          } else if(fk.indexOf("hoa_chat") >= 0 || fk.indexOf("haz") >= 0 || fk.indexOf("nguy") >= 0){
+            colMap.haz = idx;
+          }
+        });
+        continue;
+      }
     }
-    if(cols.length < 4){
+
+    if(cols.length < 2){
       badLines.push({line:i+1, raw:raw});
       continue;
     }
-    var kg = parseFloat(cols[3]);
-    var volL = parseFloat(cols[4]);
-    var freq = parseFloat(cols[5]);
-    var haz = cols[6] === "1" || String(cols[6] || "").toLowerCase() === "true" || String(cols[2] || "").toLowerCase().indexOf("hoa chat") >= 0;
+    var m = colMap || { sku:0, name:1, family:2, kg:3, vol:4, freq:5, haz:6 };
+    if(!colMap && cols.length < 4){
+      badLines.push({line:i+1, raw:raw});
+      continue;
+    }
+    var kg = parseFloat(cols[m.kg]);
+    var volL = parseFloat(cols[m.vol]);
+    var freq = parseFloat(cols[m.freq]);
+    var famVal = String(cols[m.family] || "Cơ khí");
+    var hazRaw = String(cols[m.haz] || "").toLowerCase();
+    var haz = hazRaw === "1" || hazRaw === "true" || hazRaw === "co" || foldHeader(famVal).indexOf("hoa_chat") >= 0;
     if(isNaN(kg) || kg <= 0) kg = 12;
     if(isNaN(volL) || volL <= 0) volL = 45;
     if(isNaN(freq) || freq < 0) freq = 5.0;
     parsed.push({
-      sku: cols[0] || ("MAU-" + (i+1)),
-      name: cols[1] || ("Vat tu " + (i+1)),
-      family: cols[2] || "Co khi",
+      sku: cols[m.sku] || ("MAU-" + (i+1)),
+      name: cols[m.name] || ("Vật tư " + (i+1)),
+      family: famVal,
       kg: kg, volL: volL, freq: freq, hazard: haz
     });
   }
-  return { items: parsed, badLines: badLines };
+  return { items: parsed, badLines: badLines, strippedCols: strippedCols };
 }
 
 /* ====== 2. GREENFIELD PARAMETRIC GENERATOR + QUANTITY TAKEOFF ====== */
@@ -1132,13 +1221,118 @@ function analyzeIngestedCsv(explicitText, multOverride){
   var txt = typeof explicitText === "string" ? explicitText : (csvEl ? csvEl.value : CSV_SAMPLES.tech_csv);
   var res = parseIngestedCsv(txt);
   state.parsedItems = res.items;
-  var mult = multOverride || (txt.indexOf("QT-") >= 0 ? 14 : 3);
+  state.strippedCols = res.strippedCols || [];
+  var pNote = typeof document !== "undefined" ? document.getElementById("csvPrivacyNote") : null;
+  if(pNote){
+    pNote.textContent = state.strippedCols.length
+      ? ("🛡️ Đã ẩn " + state.strippedCols.length + " cột nhạy cảm (" + state.strippedCols.join(", ") + ") · Chạy 100% offline.")
+      : "🛡️ Bộ lọc bảo mật: Tự động bỏ qua cột Giá, PO, Tên người, CCCD khi đọc CSV.";
+  }
+  var mult = multOverride || (txt.indexOf("QT-") >= 0 ? 14 : (res.items.length > 25 ? 1 : 3));
   state.lots = expandDemandLots(res.items, mult);
   state.fixesApplied = [];
   state.design = generateGreenfieldBIM(state.params);
   state.ingestReport = diagnoseAndPlaceLots(state.design, state.lots);
   state.sopList = synthesizeCompatibleSOP(state.design, state.ingestReport, []);
   return renderAllArch();
+}
+
+function handleCsvFileUpload(input){
+  if(!input || !input.files || !input.files[0]) return;
+  var file = input.files[0];
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var text = String(ev.target.result || "");
+    var csvEl = document.getElementById("csvInputBox");
+    if(csvEl) csvEl.value = text;
+    analyzeIngestedCsv(text, 1);
+  };
+  reader.readAsText(file, "UTF-8");
+}
+
+function buildSlotPlanCsvText(){
+  var header = "Ma_O,Day_Goc,Tang,Khoang,Phan_Khu,Ma_SKU_Mau,Ten_Vat_Tu,Kg,TheTich_L,HoaChat,Trang_Thai";
+  var lines = [header];
+  state.design.slots.forEach(function(sl){
+    if(!sl.item) return;
+    lines.push([
+      sl.id, sl.rowIdx+1, sl.tier, sl.bay, sl.zone,
+      sl.item.sku, '"' + String(sl.item.name).replace(/"/g, '""') + '"',
+      sl.item.kg, sl.item.volL, sl.item.hazard ? "1" : "0", "MO_PHONG_CHO_DUYET"
+    ].join(","));
+  });
+  return lines.join("\n");
+}
+
+function downloadSlotPlanCsv(){
+  if(typeof Blob === "undefined" || typeof document === "undefined") return;
+  var csvContent = "\uFEFF" + buildSlotPlanCsvText();
+  var blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "phan_bo_o_bim_mo_phong.csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+}
+
+/* ====== AUTO-PILOT TOUR (PASSIVE "SIT BACK AND WATCH" MODE) ====== */
+var TOUR_STEPS = [
+  {cap:"🎬 Bước 1/6: Khởi tạo Kho Kỹ Thuật từ đất trống (34×18×7m · 288 ô)...", fn:function(){ applyPreset("tech"); loadCsvSample("tech_csv"); setPhase4D(1); }},
+  {cap:"🏗️ Bước 2/6 (4D): Dựng Khung Kệ Tham Số, 2 Cửa Dock & Đường đi...", fn:function(){ setPhase4D(2); }},
+  {cap:"🔥 Bước 3/6 (4D): Kéo Hệ MEP (Đầu phun PCCC · Ống gió HVAC · Đèn trần)...", fn:function(){ setPhase4D(3); }},
+  {cap:"🚨 Bước 4/6: Đổ lô hàng Quá Tải 240% (152 lô) → Phát hiện kẹt xe nâng & thiếu ô!", fn:function(){ setPhase4D(4); switchRightTab("ingest"); loadCsvSample("overflow_csv"); }},
+  {cap:"🤖 Bước 5/6: AI tự mở rộng xưởng (60×22m · 704 ô), mở lối 2.8m & xếp gọn 152/152 lô!", fn:function(){ autoFixArchitectureAndProcess(); }},
+  {cap:"⚙️ Bước 6/6: AI tự viết lại 4 Quy trình tương thích & JSON Blueprint (Chờ Lợi duyệt)!", fn:function(){ switchRightTab("sop"); }}
+];
+
+var tourState = { active:false, stepIdx:-1, timer:null };
+
+function advanceTourStep(){
+  tourState.stepIdx++;
+  if(tourState.stepIdx >= TOUR_STEPS.length){
+    stopAutoTour(true);
+    return;
+  }
+  var st = TOUR_STEPS[tourState.stepIdx];
+  var capEl = typeof document !== "undefined" ? document.getElementById("tourCaption") : null;
+  if(capEl) capEl.textContent = st.cap;
+  st.fn();
+}
+
+function toggleAutoTour(){
+  if(tourState.active) stopAutoTour(false);
+  else startAutoTour();
+}
+
+function startAutoTour(){
+  if(state.playing4D) togglePlay4D();
+  tourState.active = true;
+  tourState.stepIdx = -1;
+  var strip = typeof document !== "undefined" ? document.getElementById("tourStrip") : null;
+  if(strip) strip.style.display = "flex";
+  var btn = typeof document !== "undefined" ? document.getElementById("btnAutoTour") : null;
+  if(btn) btn.textContent = "⏹ Dừng Ngắm";
+  advanceTourStep();
+  if(typeof setInterval === "function"){
+    tourState.timer = setInterval(advanceTourStep, 2200);
+  }
+}
+
+function stopAutoTour(completed){
+  tourState.active = false;
+  if(tourState.timer){ clearInterval(tourState.timer); tourState.timer = null; }
+  var btn = typeof document !== "undefined" ? document.getElementById("btnAutoTour") : null;
+  if(btn) btn.textContent = "🎬 Ngắm Tự Động";
+  var capEl = typeof document !== "undefined" ? document.getElementById("tourCaption") : null;
+  if(capEl && completed){
+    capEl.textContent = "✅ Trình diễn hoàn tất! Kho đã tự quy hoạch, xử lý quá tải & sinh đủ 4 SOP tương thích.";
+  } else {
+    var strip = typeof document !== "undefined" ? document.getElementById("tourStrip") : null;
+    if(strip) strip.style.display = "none";
+  }
 }
 
 function autoFixArchitectureAndProcess(){
@@ -1270,11 +1464,17 @@ if(typeof document !== "undefined" && document.addEventListener){
 if(typeof globalThis !== "undefined"){
   globalThis.__ARCH_4D_TEST__ = {
     state: state,
+    tourState: tourState,
+    TOUR_STEPS: TOUR_STEPS,
     applyPreset: applyPreset,
     loadCsvSample: loadCsvSample,
     analyzeIngestedCsv: analyzeIngestedCsv,
     autoFixWarehouseForData: autoFixWarehouseForData,
     autoFixArchitectureAndProcess: autoFixArchitectureAndProcess,
+    buildSlotPlanCsvText: buildSlotPlanCsvText,
+    startAutoTour: startAutoTour,
+    advanceTourStep: advanceTourStep,
+    stopAutoTour: stopAutoTour,
     setPhase4D: setPhase4D,
     approveSop: approveSop,
     parseIngestedCsv: parseIngestedCsv,

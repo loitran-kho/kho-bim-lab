@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Thẩm Định &amp; Đối Chiếu AI (Anti ↔ Claude) · kho-bim-lab</title>
+<style>
+  :root{
+    --bg:#060911;
+    --panel:rgba(13,20,38,0.93);
+    --card:#0a1224;
+    --line:rgba(56,189,248,0.24);
+    --line2:rgba(148,163,184,0.18);
+    --cyan:#38bdf8;
+    --green:#34d399;
+    --amber:#fbbf24;
+    --rose:#fb7185;
+    --violet:#a78bfa;
+    --text:#eef6ff;
+    --muted:#94a3b8;
+  }
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;padding:0;min-height:100vh;
+    background:radial-gradient(circle at 50% 0%,#101f44 0%,var(--bg) 72%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button,textarea,input{font-family:inherit;color:inherit}
+
+  .warn-bar{
+    background:linear-gradient(90deg,rgba(124,58,237,0.3),rgba(244,63,94,0.26),rgba(124,58,237,0.3));
+    border-bottom:1px solid rgba(167,139,250,0.48);
+    padding:6px 12px;font-size:11.5px;font-weight:700;text-align:center;color:#f5f3ff;
+  }
+  .wrap{max-width:1160px;margin:0 auto;padding:14px 12px 54px}
+  .top-nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+  .nav-links{display:flex;flex-wrap:wrap;gap:6px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:7px 11px;border-radius:9px;border:1px solid var(--line);
+    background:#101a32;color:#f1f5f9;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;
+  }
+  .btn:hover{border-color:var(--cyan);background:#16264a}
+  .btn.pri{background:linear-gradient(135deg,#0369a1,#0284c7);border-color:#7dd3fc;color:#fff}
+  .btn.vio{background:linear-gradient(135deg,#5b21b6,#7c3aed);border-color:#ddd6fe;color:#fff}
+  .btn.grn{background:linear-gradient(135deg,#047857,#059669);border-color:#6ee7b7;color:#fff}
+  .btn.amb{background:rgba(180,83,9,0.44);border-color:#fcd34d;color:#fef3c7}
+  .btn.rose{background:rgba(190,18,60,0.42);border-color:#fda4af;color:#ffe4e6}
+  .btn.sm{padding:5px 8px;font-size:11px;border-radius:7px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px}
+  .card h1{margin:0;font-size:clamp(18px,4vw,23px);color:#f0f9ff}
+  .card h2{margin:0 0 10px;font-size:15.5px;color:#7dd3fc}
+  .grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:start}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  @media(max-width:880px){.grid2,.grid4{grid-template-columns:1fr}}
+
+  .stat{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}
+  .stat .k{font-size:11px;color:var(--muted)}
+  .stat .v{font-size:20px;font-weight:800;margin-top:2px}
+  .stat .s{font-size:11.5px;color:#93c5fd;margin-top:2px}
+
+  .crit-row{
+    background:var(--card);border:1px solid var(--line2);border-radius:11px;padding:10px;margin-bottom:8px;
+  }
+  .crit-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+  .crit-btns{display:flex;gap:5px;flex-wrap:wrap}
+  .vbtn{
+    padding:4px 9px;border-radius:8px;border:1px solid var(--line2);background:#0d162c;
+    font-size:11px;font-weight:700;cursor:pointer;color:#cbd5e1;
+  }
+  .vbtn.sel-ok{background:#059669;border-color:#6ee7b7;color:#fff}
+  .vbtn.sel-fix{background:#b45309;border-color:#fde68a;color:#fff}
+  .vbtn.sel-wait{background:#334155;border-color:#94a3b8;color:#fff}
+
+  table.cmp{width:100%;border-collapse:collapse;font-size:12px}
+  table.cmp th,table.cmp td{padding:7px 8px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+  table.cmp th{color:#7dd3fc;font-size:11.5px;background:rgba(8,14,29,0.9)}
+
+  textarea.out-box{
+    width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);
+    background:#050914;color:#a7f3d0;font-size:11.5px;line-height:1.45;resize:vertical;
+  }
+</style>
+</head>
+<body>
+<div class="warn-bar">
+  ⚠️ MÔ PHỎNG – CHỜ DUYỆT · BẢNG THẨM ĐỊNH ĐỘC LẬP (GIỮ TÁCH BIỆT KHO THÍ NGHIỆM KHO-BIM-LAB KHỎI KHO THẬT)
+</div>
+
+<div class="wrap">
+  <div class="top-nav">
+    <div class="nav-links">
+      <a class="btn sm" href="index.html">← Trang chủ Lab</a>
+      <a class="btn sm pri" href="kien_truc_su_4d.html">📐 Phòng Công Trình Sư 4D</a>
+      <a class="btn sm" href="bim_kho_lab.html">🧊 Sa Bàn 12 Dãy v1</a>
+    </div>
+    <span style="font-size:11.5px;color:#a7f3d0;font-weight:700">Lưu tạm trên máy bạn (localStorage) · 0 gửi ra ngoài</span>
+  </div>
+
+  <section class="card">
+    <h1>🏆 Trạm Thẩm Định &amp; Đối Chiếu Kiến Trúc AI (Anti ↔ Claude)</h1>
+    <p style="font-size:13px;color:#cbd5e1;margin:6px 0 0;line-height:1.5">
+      Nơi bạn ngồi ghế <b>Tiểu Thượng Đế / Công Trình Sư Trưởng</b> chấm điểm từng phần của bản thử nghiệm <code>kho-bim-lab</code>, ghi nhận điểm nào <b>Đạt</b> hoặc <b>Cần chỉnh</b>, rồi bấm <b>Copy 1 phát</b> để gửi nhận xét cho <b>Claude Acc1</b> (hoặc <b>Cô giáo DeepSeek</b>) mà không phải gõ lại dài dòng.
+    </p>
+  </section>
+
+  <section class="grid4" id="scoreKpis"></section>
+
+  <div class="grid2">
+    <section class="card" style="margin:0">
+      <h2>✅ Phiếu Chấm 6 Hạng Mục Thẩm Định</h2>
+      <div id="criteriaList"></div>
+      <div style="margin-top:8px">
+        <label style="font-size:11.5px;color:#fde68a;font-weight:700;display:block;margin-bottom:4px" for="generalNote">Ghi chú thêm của Lợi (vd: muốn thêm khu nâng hạ, màu dãy kệ...):</label>
+        <input id="generalNote" type="text" placeholder="Nhập ghi chú nhanh..." oninput="setGeneralNote(this.value)" style="width:100%;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:#081020;font-size:12.5px">
+      </div>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <section class="card" style="margin:0">
+        <h2>⚖️ Đối Chiếu: Bản Anti (Mô phỏng) ↔ Bản Claude (Dữ liệu thật)</h2>
+        <div style="overflow-x:auto">
+          <table class="cmp">
+            <thead>
+              <tr><th>Hạng mục</th><th>Bản Anti (kho-bim-lab)</th><th>Bản Claude (Đề xuất repo thật)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Dữ liệu nền</b></td><td><code>data_mock</code> (288 ô) + Nạp CSV mẫu/máy</td><td><code>vi_tri.js</code> (1.562 ô), <code>tai_trong.js</code>, <code>data.js</code> (454 KK)</td></tr>
+              <tr><td><b>Quy hoạch từ đầu</b></td><td>Kéo thông số đất 18–60m, sinh cột/kệ/BOQ/MEP</td><td>Tối ưu trên 12 dãy F1–F12 thật + vùng trống thật</td></tr>
+              <tr><td><b>Tự thích ứng &amp; Fix</b></td><td>Mở rộng xưởng + lối xe nâng + sinh 4 SOP + JSON/CSV</td><td>Tính Patch CSV trước/sau qua Graphify bảo vệ <code>upd()</code></td></tr>
+              <tr><td><b>An toàn dữ liệu</b></td><td>Tự lọc cột Giá/PO/Người khi nạp CSV offline</td><td>Giữ nguyên quy tắc không ghi đè Sheet/WMS nếu chưa duyệt</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" style="margin:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <h2 style="margin:0">📋 Báo Cáo Chốt Gửi Claude Acc1 / Cô Giáo</h2>
+          <button class="btn sm pri" onclick="copyVerdict()">📋 Copy Báo Cáo Gửi AI</button>
+        </div>
+        <textarea class="out-box" id="verdictBox" rows="9" readonly></textarea>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+var CRITERIA = [
+  {id:"c1", name:"1. Thiết kế Kho Từ Đất Trống & BOQ", desc:"Kéo chiều dài/rộng/cao/lối đi trong kien_truc_su_4d.html thấy tự dựng cột thép, kệ, PCCC và bảng định lượng."},
+  {id:"c2", name:"2. Diễn Họa 4D & Ngắm Tự Động", desc:"Nút 🎬 Ngắm Tự Động & 4 giai đoạn (Móng → Kệ/Dock → MEP → Hàng) dễ xem trên ghế khán giả."},
+  {id:"c3", name:"3. Đổ CSV (Mẫu/Máy) & AI Tự Fix", desc:"Đổ lô quá tải 240% hoặc file CSV từ máy → AI phát hiện lỗi và tự bung kích thước + hành lang về 0 xung đột."},
+  {id:"c4", name:"4. Quy Trình SOP Tương Thích & Tải File", desc:"4 bước quy trình tự cập nhật theo biến động + tải CSV ô kệ & Copy JSON Blueprint."},
+  {id:"c5", name:"5. Sa Bàn Kho 12 Dãy (bim_kho_lab.html)", desc:"PA1/PA2/PA3 giảm 38→0 lỗi và so sánh Trước/Sau mượt mà."},
+  {id:"c6", name:"6. Giao Diện iPhone 390px & Nhãn An Toàn", desc:"Không tràn ngang, đủ nhãn ⚠️ MÔ PHỎNG – CHỜ DUYỆT, lọc bỏ cột nhạy cảm khi đọc CSV."}
+];
+
+var STORAGE_KEY = "kho_bim_lab_verdict_v1";
+
+var vState = {
+  votes: { c1:"wait", c2:"wait", c3:"wait", c4:"wait", c5:"wait", c6:"wait" },
+  note: ""
+};
+
+function loadVerdict(){
+  try{
+    if(typeof localStorage !== "undefined"){
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed && parsed.votes) vState.votes = parsed.votes;
+        if(parsed && typeof parsed.note === "string") vState.note = parsed.note;
+      }
+    }
+  } catch(e){}
+}
+function saveVerdict(){
+  try{
+    if(typeof localStorage !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(vState));
+  } catch(e){}
+}
+
+function setVote(id, val){
+  vState.votes[id] = val;
+  saveVerdict();
+  renderAllVerdict();
+}
+function setGeneralNote(txt){
+  vState.note = String(txt || "");
+  saveVerdict();
+  renderVerdictText();
+}
+
+function buildVerdictReportText(){
+  var okList = [], fixList = [], waitList = [];
+  CRITERIA.forEach(function(c){
+    var v = vState.votes[c.id] || "wait";
+    if(v === "ok") okList.push(c.name);
+    else if(v === "fix") fixList.push(c.name);
+    else waitList.push(c.name);
+  });
+  var baseLab = (typeof window !== "undefined" && window.location && /^https?:/.test(window.location.protocol))
+    ? window.location.href.replace(/tham_dinh_lab\.html.*$/, "")
+    : ("https:" + "//loitran-kho.github.io/kho-bim-lab/");
+  return [
+    "BÁO CÁO THẨM ĐỊNH KHO-BIM-LAB (MÔ PHỎNG – CHỜ DUYỆT)",
+    "- Nguồn lab: " + baseLab,
+    "- Hạng mục ĐẠT (" + okList.length + "/6): " + (okList.length ? okList.join("; ") : "Chưa chấm"),
+    "- Hạng mục CẦN CHỈNH (" + fixList.length + "/6): " + (fixList.length ? fixList.join("; ") : "Không có"),
+    "- Chưa thử (" + waitList.length + "/6): " + (waitList.length ? waitList.join("; ") : "Không"),
+    "- Ghi chú của Lợi: " + (vState.note || "(Chưa thêm ghi chú)"),
+    "",
+    "Gửi Claude Acc1 / Cô giáo: Nhờ đối chiếu bản Anti (kho-bim-lab) trên để đề xuất kiến trúc bản thật nối vào loitran-kho/kho (dùng Graphify soi upd() ở mandala_kho.js trước khi sửa)."
+  ].join("\n");
+}
+
+function renderVerdictText(){
+  var box = document.getElementById("verdictBox");
+  if(box) box.value = buildVerdictReportText();
+}
+
+function renderAllVerdict(){
+  var okN = 0, fixN = 0, waitN = 0;
+  CRITERIA.forEach(function(c){
+    var v = vState.votes[c.id] || "wait";
+    if(v === "ok") okN++; else if(v === "fix") fixN++; else waitN++;
+  });
+  var kEl = document.getElementById("scoreKpis");
+  if(kEl){
+    kEl.innerHTML =
+      '<div class="stat"><div class="k">Đạt Yêu Cầu</div><div class="v" style="color:#34d399">' + okN + ' / 6</div><div class="s">Hạng mục Lợi duyệt OK</div></div>' +
+      '<div class="stat"><div class="k">Cần Chỉnh Thêm</div><div class="v" style="color:#fbbf24">' + fixN + ' / 6</div><div class="s">Ghi nhận để tinh chỉnh</div></div>' +
+      '<div class="stat"><div class="k">Chưa Bấm Thử</div><div class="v" style="color:#94a3b8">' + waitN + ' / 6</div><div class="s">Bấm nút chấm bên dưới</div></div>' +
+      '<div class="stat"><div class="k">Chế Độ Lab</div><div class="v" style="color:#ddd6fe;font-size:15px">MÔ PHỎNG</div><div class="s">Tách khỏi loitran-kho/kho</div></div>';
+  }
+  var listEl = document.getElementById("criteriaList");
+  if(listEl){
+    listEl.innerHTML = CRITERIA.map(function(c){
+      var v = vState.votes[c.id] || "wait";
+      return '<div class="crit-row">' +
+        '<div class="crit-head"><b>' + c.name + '</b>' +
+          '<div class="crit-btns">' +
+            '<button class="vbtn ' + (v==="ok"?"sel-ok":"") + '" onclick="setVote(\'' + c.id + '\',\'ok\')">✅ Đạt</button>' +
+            '<button class="vbtn ' + (v==="fix"?"sel-fix":"") + '" onclick="setVote(\'' + c.id + '\',\'fix\')">🔧 Cần chỉnh</button>' +
+            '<button class="vbtn ' + (v==="wait"?"sel-wait":"") + '" onclick="setVote(\'' + c.id + '\',\'wait\')">⏳ Chưa thử</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:12px;color:#cbd5e1;line-height:1.45">' + c.desc + '</div>' +
+      '</div>';
+    }).join("");
+  }
+  var noteEl = document.getElementById("generalNote");
+  if(noteEl) noteEl.value = vState.note;
+  renderVerdictText();
+}
+
+function copyVerdict(){
+  var box = document.getElementById("verdictBox");
+  if(box && typeof navigator !== "undefined" && navigator.clipboard) navigator.clipboard.writeText(box.value);
+}
+
+loadVerdict();
+if(typeof document !== "undefined" && document.addEventListener){
+  document.addEventListener("DOMContentLoaded", renderAllVerdict);
+}
+if(typeof globalThis !== "undefined"){
+  globalThis.__VERDICT_TEST__ = {
+    vState: vState,
+    setVote: setVote,
+    setGeneralNote: setGeneralNote,
+    buildVerdictReportText: buildVerdictReportText,
+    renderAllVerdict: renderAllVerdict
+  };
+}
+</script>
+</body>
+</html>

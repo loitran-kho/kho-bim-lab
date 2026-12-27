@@ -1,22 +1,20 @@
-# 🧪 TEST NHANH · kho-bim-lab (v2: Phòng Công Trình Sư 4D + Sa Bàn 12 Dãy)
+# 🧪 TEST NHANH · kho-bim-lab (v3: Ngắm Tự Động 4D + Đổ CSV Thật + Trạm Thẩm Định)
 
 > **Lưu ý:** Toàn bộ số liệu trong Lab đều là **DỮ LIỆU MẪU** gắn nhãn **`MÔ PHỎNG – CHỜ DUYỆT`**, không chạm vào dữ liệu thật ở `loitran-kho/kho`.
 
 ## 1. Cách mở trang
 - **Online (GitHub Pages):** https://loitran-kho.github.io/kho-bim-lab/
-  - Phòng mới: https://loitran-kho.github.io/kho-bim-lab/kien_truc_su_4d.html
-  - Sa bàn 12 dãy: https://loitran-kho.github.io/kho-bim-lab/bim_kho_lab.html
-- **Offline trên Mac / iPhone:** Mở file `index.html` rồi chọn phòng muốn xem.
+  - Phòng Công Trình Sư 4D: https://loitran-kho.github.io/kho-bim-lab/kien_truc_su_4d.html
+  - Sa bàn 12 dãy F1–F12: https://loitran-kho.github.io/kho-bim-lab/bim_kho_lab.html
+  - Trạm Thẩm Định (Chấm điểm & Copy gửi AI): https://loitran-kho.github.io/kho-bim-lab/tham_dinh_lab.html
 
-## 2. Ba bước thử Phòng Công Trình Sư AI & 4D (`kien_truc_su_4d.html`)
-1. **Bước 1 — Thiết kế từ đất trống & Diễn họa 4D:**
-   - Chọn mẫu **`Nhà Máy Cơ Khí + Kho Buffer`** hoặc kéo thanh trượt kích thước nền `34m → 48m`, lối đi `2.4m → 3.0m`.
-   - Bấm **`▶ Chạy Diễn Họa 4D`** (hoặc bấm lần lượt Giai đoạn `1 → 4` dưới khung 3D) để xem công trình dựng từng lớp: Móng/Cột thép → Khung kệ & Cửa Dock → Hệ MEP (`PCCC/Gió/Điện`) → Đổ hàng.
-2. **Bước 2 — Đổ dữ liệu CSV gây quá tải & Để AI Tự Fix cấu trúc:**
-   - Chọn preset **`Kho Phụ Tùng Nhanh (24×14×5.5m)`**, rồi qua tab **`📥 Đổ Data & Fix`** → bấm **`🚨 Quá Tải 240%`** để thấy hệ thống báo thiếu chỗ & kẹt xe nâng.
-   - Bấm **`🤖 Cho AI Tự Fix Kết Cấu Kho + Quy Trình Tương Thích`** → AI tự mở rộng kích thước nhà xưởng, mở rộng hành lang xe nâng lên `2.8m`, nâng tải sàn và xếp gọn toàn bộ lô hàng về `0` xung đột!
-3. **Bước 3 — Duyệt Quy trình mới & Xuất JSON Blueprint:**
-   - Qua tab **`⚙️ Quy Trình AI`** xem `4` SOP tự viết lại theo đúng kích thước kho + dữ liệu vừa đổ, bấm **`✅ Duyệt SOP này`** và thử **`📋 Copy JSON`**.
+## 2. Ba bước bấm thử cho "Tiểu Thượng Đế Ngắm Nhìn"
+1. **Bước 1 — Ngắm Tự Động (`kien_truc_su_4d.html`):**
+   - Bấm đúng 1 nút **`🎬 Ngắm Tự Động`** ở thanh trên cùng → ngồi xem `6` bước tự diễn ra: dựng kho `34×18m` → đổ hàng Quá Tải `240%` → báo động đỏ → AI tự nâng xưởng lên `60×22m` (`704` ô, `2.8m` lối xe nâng) → tự viết `4` quy trình SOP.
+2. **Bước 2 — Đổ CSV & Tải kết quả (`📥 Đổ Data & Fix` / `⚙️ Quy Trình AI`):**
+   - Thử bấm **`📂 Chọn file .CSV từ máy`** để nạp thử 1 file CSV bất kỳ (xử lý `100%` trong trình duyệt, tự bỏ qua cột Giá/PO/Tên người), rồi bấm **`📥 Tải CSV Ô Kệ`** để tải bảng phân bổ vị trí về máy.
+3. **Bước 3 — Chấm điểm & Gửi AI (`tham_dinh_lab.html`):**
+   - Mở Trạm Thẩm Định → bấm **`✅ Đạt` / `🔧 Cần chỉnh`** ở `6` hạng mục → bấm **`📋 Copy Báo Cáo Gửi AI`** để dán gửi Claude Acc1 hoặc Cô giáo DeepSeek.
 
 ## 3. Kết quả mong đợi
-- Khung 3D + 4D xoay mượt, hiển thị gọn trên cả Desktop `1440px` lẫn iPhone `390px` (thanh `3` nút không cắt chữ), `0` lỗi Console, luôn giữ nhãn **`⚠️ MÔ PHỎNG – CHỜ DUYỆT`**.
+- Toàn bộ `4` trang đều chạy sạch `0` lỗi Console, gọn đẹp cả Desktop `1440px` và iPhone `390px` (thanh `3` nút tab không bị cắt chữ `...`), luôn giữ nhãn **`⚠️ MÔ PHỎNG – CHỜ DUYỆT`**.
