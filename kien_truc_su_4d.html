@@ -231,6 +231,7 @@
     </div>
     <div class="ribbon-actions">
       <a class="btn sm" href="index.html" style="text-decoration:none">← Trang chủ</a>
+      <a class="btn sm" href="trung_tam_dieu_hanh_live.html" style="text-decoration:none;border-color:rgba(52,211,153,0.55);color:#a7f3d0">🛰️ Điều Hành</a>
       <a class="btn sm" href="tai_sap_xep_15_puzzle.html" style="text-decoration:none;border-color:rgba(56,189,248,0.55);color:#bae6fd">🧩 15-Puzzle</a>
       <a class="btn sm" href="bim_kho_lab.html" style="text-decoration:none">🧊 12 Dãy</a>
       <a class="btn sm" href="tham_dinh_lab.html" style="text-decoration:none;border-color:rgba(251,191,36,0.55);color:#fde68a">🏆 Thẩm Định</a>
@@ -984,16 +985,28 @@ function renderArch3D(){
     }
   }
 
-  /* Phase >= 2: Parametric Flow Corridor */
+  /* Phase >= 2: Parametric Multi-Stop Smart Pick-Path Corridor */
   if(ph >= 2 && isArchLayerOn("flow")){
-    var f1 = project3D(-hx + 1.5, 0, 0.2, w, h, cam);
-    var f2 = project3D(-hx + 4.5, 0, 0.2, w, h, cam);
-    var f3 = project3D( hx - 2.0, 0, 0.2, w, h, cam);
+    var hotBays = d.slots.filter(function(sl){ return sl.item && sl.item.freq >= 8.0 && sl.tier <= 2; }).slice(0, 4);
+    var pathPts = [project3D(-hx + 0.8, 0, 0.25, w, h, cam)];
+    if(hotBays.length){
+      hotBays.sort(function(a,b){ return (a.x - b.x) || (a.y - b.y); });
+      hotBays.forEach(function(hb){
+        pathPts.push(project3D(hb.x, hb.y > 0 ? 1.2 : -1.2, 0.25, w, h, cam));
+        pathPts.push(project3D(hb.x, hb.y, 0.25, w, h, cam));
+      });
+    } else {
+      pathPts.push(project3D(-hx + 4.5, 0, 0.25, w, h, cam));
+      pathPts.push(project3D( hx - 2.0, 0, 0.25, w, h, cam));
+    }
+    pathPts.push(project3D(-hx + 0.8, 0, 0.25, w, h, cam));
     ctx.save();
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 2.6;
     ctx.setLineDash([6,4]);
-    ctx.beginPath(); ctx.moveTo(f1.x,f1.y); ctx.lineTo(f2.x,f2.y); ctx.lineTo(f3.x,f3.y); ctx.stroke();
+    ctx.beginPath();
+    pathPts.forEach(function(pt, idx){ if(idx===0) ctx.moveTo(pt.x,pt.y); else ctx.lineTo(pt.x,pt.y); });
+    ctx.stroke();
     ctx.restore();
   }
 
