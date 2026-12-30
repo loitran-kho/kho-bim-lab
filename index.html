@@ -31,7 +31,7 @@
     border-bottom:1px solid rgba(167,139,250,0.5);
     padding:7px 14px;font-size:12px;font-weight:700;text-align:center;color:#f5f3ff;
   }
-  .wrap{max-width:1120px;margin:0 auto;padding:18px 14px 54px}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 14px 54px}
   .hero{
     background:linear-gradient(145deg,rgba(2,132,199,0.18),rgba(13,20,38,0.96));
     border:1.5px solid rgba(56,189,248,0.42);border-radius:18px;padding:20px;margin-bottom:14px;
@@ -45,35 +45,41 @@
   .pill.safe{background:rgba(16,185,129,0.18);border-color:rgba(52,211,153,0.5);color:#a7f3d0}
   .pill.warn{background:rgba(244,63,94,0.22);border-color:rgba(251,113,133,0.65);color:#ffe4e6}
   .hero h1{margin:0;font-size:clamp(20px,4.5vw,28px);line-height:1.25;color:#f0f9ff}
-  .hero p{margin:10px 0 0;font-size:14px;line-height:1.55;color:#cbd5e1;max-width:820px}
-  .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .hero p{margin:10px 0 0;font-size:14px;line-height:1.55;color:#cbd5e1;max-width:860px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    padding:11px 16px;border-radius:12px;font-size:14px;font-weight:800;
+    padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:800;
     border:1px solid var(--line);background:#101a32;color:#f8fafc;cursor:pointer;transition:.16s;
   }
   .btn:hover{transform:translateY(-1px);border-color:var(--cyan)}
   .btn.pri{background:linear-gradient(135deg,#0284c7,#6d28d9);border-color:#bae6fd;color:#fff}
-  .btn.grn{background:rgba(5,150,105,0.32);border-color:#6ee7b7;color:#ecfdf5}
+  .btn.vio{background:linear-gradient(135deg,#6d28d9,#4c1d95);border-color:#ddd6fe;color:#fff}
+  .btn.grn{background:rgba(5,150,105,0.34);border-color:#6ee7b7;color:#ecfdf5}
 
   .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
   .grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-bottom:14px}
-  @media(max-width:880px){.grid4,.grid2{grid-template-columns:1fr}}
+  @media(max-width:920px){.grid4,.grid3,.grid2{grid-template-columns:1fr}}
 
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
   .stat .k{font-size:11.5px;color:var(--muted);font-weight:700}
-  .stat .v{font-size:22px;font-weight:800;margin-top:4px;color:#7dd3fc}
+  .stat .v{font-size:21px;font-weight:800;margin-top:4px;color:#7dd3fc}
   .stat .s{font-size:12px;color:#cbd5e1;margin-top:3px;line-height:1.4}
 
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:14px}
   .card h2{margin:0 0 10px;font-size:16px;color:#e0f2fe}
 
-  .step{
-    background:var(--card);border:1px solid rgba(167,139,250,0.28);border-radius:11px;
-    padding:10px 12px;margin-bottom:8px;
+  .pipe-card{
+    display:flex;flex-direction:column;justify-content:space-between;gap:6px;
+    background:var(--card);border:1px solid rgba(56,189,248,0.28);border-radius:13px;padding:12px;
+    transition:.15s;cursor:pointer;
   }
-  .step b{color:#fde68a;font-size:13.5px}
-  .step p{margin:4px 0 0;font-size:12.5px;color:#cbd5e1;line-height:1.45}
+  .pipe-card:hover{border-color:#fde68a;transform:translateY(-2px);background:#101c38}
+  .pipe-num{font-size:11px;font-weight:800;color:#fde68a;text-transform:uppercase}
+  .pipe-title{font-size:14.5px;font-weight:800;color:#fff}
+  .pipe-desc{font-size:12.5px;color:#cbd5e1;line-height:1.45}
+  .pipe-go{font-size:12px;font-weight:800;color:#7dd3fc;margin-top:3px}
 
   .rule-item{
     padding:8px 10px;border-radius:10px;background:rgba(56,189,248,0.08);
@@ -91,65 +97,98 @@
   <section class="hero">
     <div class="badge-row">
       <span class="pill warn">⚠️ MÔ PHỎNG – CHỜ DUYỆT</span>
-      <span class="pill sim">🤖 Antigravity · Bộ 5 Phòng Khép Kín</span>
+      <span class="pill sim">🤖 Antigravity · Chuỗi 6 Phòng Khép Kín v6</span>
       <span class="pill safe">🟢 Offline Ready · 0 CDN Ngoài</span>
     </div>
-    <h1>🏗️ Phòng Thí Nghiệm BIM Kho Tự Thích Ứng (kho-bim-lab)</h1>
+    <h1>🏗️ Phòng Thí Nghiệm BIM Kho &amp; Nhà Máy Tương Lai (kho-bim-lab)</h1>
     <p>
-      Đây là <b>sa bàn mô phỏng song song</b> giúp bạn thử vai trò <b>Công trình sư AI</b>: dựng kho mới từ đất trống (`4D`), giải thế kẹt sắp xếp (`15-Puzzle`), vận hành `1` ngày khép kín (**Chốt Sổ Động + Đường đi ngắn nhất + Thước đo ren**) và đối chiếu trước khi áp dụng cho kho thật.
+      Đây là <b>sa bàn mô phỏng song song</b> giúp bạn thử vai trò <b>Công trình sư AI</b>: đi khép kín từ lúc khai báo <b>Máy Móc Nhà Máy ➔ Tự Sinh BOM Kho ➔ Tự Xây Công Trình 4D &amp; MEP ➔ Giải Đố 15-Puzzle ➔ Chạy 1 Ngày Chốt Sổ Động</b> trước khi gửi **Claude Acc1** đối chiếu lên kho thật.
     </p>
     <div class="cta-row">
-      <a class="btn pri" href="kien_truc_su_4d.html">📐 Phòng Công Trình Sư AI &amp; 4D →</a>
-      <a class="btn grn" href="trung_tam_dieu_hanh_live.html">🛰️ Điều Hành 1 Ngày Khép Kín (Chốt Sổ Động) →</a>
-      <a class="btn" href="tai_sap_xep_15_puzzle.html" style="border-color:rgba(56,189,248,0.55);color:#bae6fd">🧩 Giải Đố Tái Thiết 15-Puzzle →</a>
-      <a class="btn" href="bim_kho_lab.html">🧊 Sa Bàn 12 Dãy v1 →</a>
-      <a class="btn" href="tham_dinh_lab.html" style="border-color:rgba(251,191,36,0.55);color:#fde68a">🏆 Trạm Thẩm Định AI →</a>
+      <a class="btn vio" href="cau_thiet_bi_vat_tu.html">🌉 1. Cầu Thiết Bị ➔ Sinh BOM Kho →</a>
+      <a class="btn pri" href="kien_truc_su_4d.html">📐 2. Phòng Công Trình Sư AI &amp; 4D →</a>
+      <a class="btn grn" href="trung_tam_dieu_hanh_live.html">🛰️ 3. Điều Hành 1 Ngày Khép Kín →</a>
+      <a class="btn" href="tai_sap_xep_15_puzzle.html" style="border-color:rgba(56,189,248,0.55);color:#bae6fd">🧩 4. Giải Đố 15-Puzzle →</a>
+      <a class="btn" href="bim_kho_lab.html">🧊 5. Sa Bàn 12 Dãy F1–F12 →</a>
+      <a class="btn" href="tham_dinh_lab.html" style="border-color:rgba(251,191,36,0.55);color:#fde68a">🏆 6. Trạm Thẩm Định AI →</a>
       <button class="btn" onclick="toggleQuickGuide()">🧪 Hướng Dẫn Nhanh</button>
+    </div>
+  </section>
+
+  <!-- 6-STATION CLOSED-LOOP PIPELINE -->
+  <section class="card">
+    <h2>🔗 Đường Ống Khép Kín 6 Trạm (Chạm Vào Từng Trạm Để Chạy Thử)</h2>
+    <div class="grid3">
+      <a class="pipe-card" href="cau_thiet_bi_vat_tu.html">
+        <div>
+          <div class="pipe-num">Trạm 1 · Khởi Nguồn Nhu Cầu</div>
+          <div class="pipe-title">🌉 Cầu Thiết Bị Nhà Máy ➔ BOM</div>
+          <div class="pipe-desc">Khai báo số máy &amp; 1–3 ca chạy ➔ tự tính BOM phụ tùng, MIN và bấm 1 nút đẩy thẳng BOM sang Phòng 4D!</div>
+        </div>
+        <div class="pipe-go">Mở Trạm 1 →</div>
+      </a>
+      <a class="pipe-card" href="kien_truc_su_4d.html">
+        <div>
+          <div class="pipe-num">Trạm 2 · Kiến Thiết &amp; Tự Fix</div>
+          <div class="pipe-title">📐 Công Trình Sư AI &amp; 4D</div>
+          <div class="pipe-desc">Tự nhận BOM từ Trạm 1 hoặc nạp CSV từ máy (tự lọc cột Giá/PO/Người) ➔ tự mở rộng nhà kho, MEP &amp; SOP tương thích.</div>
+        </div>
+        <div class="pipe-go">Mở Trạm 2 →</div>
+      </a>
+      <a class="pipe-card" href="tai_sap_xep_15_puzzle.html">
+        <div>
+          <div class="pipe-num">Trạm 3 · Tái Thiết Không Đóng Kho</div>
+          <div class="pipe-title">🧩 Động Cơ 15-Puzzle &amp; Buffer</div>
+          <div class="pipe-desc">Dùng Ô Đệm <code>BUF-01/02</code> mở khóa các cặp đổi chéo kẹt <code>100%</code> với <code>0</code> va chạm, xuất phiếu lệnh dời kệ.</div>
+        </div>
+        <div class="pipe-go">Mở Trạm 3 →</div>
+      </a>
+      <a class="pipe-card" href="trung_tam_dieu_hanh_live.html">
+        <div>
+          <div class="pipe-num">Trạm 4 · Vận Hành Thật Hàng Ngày</div>
+          <div class="pipe-title">🛰️ Điều Hành 1 Ngày Khép Kín</div>
+          <div class="pipe-desc">Chạy <code>08:00→17:00</code>: Chốt Sổ Động (<code>Chốt + Buffer − Delta</code>), vẽ đường đi ngắn nhất &amp; dịch nhanh thước đo ren.</div>
+        </div>
+        <div class="pipe-go">Mở Trạm 4 →</div>
+      </a>
+      <a class="pipe-card" href="bim_kho_lab.html">
+        <div>
+          <div class="pipe-num">Trạm 5 · Mô Hình 12 Dãy Hiện Hữu</div>
+          <div class="pipe-title">🧊 Sa Bàn 12 Dãy (F1–F12)</div>
+          <div class="pipe-desc">Thử <code>3</code> chế độ Auto-Layout (<code>PA1/PA2/PA3</code>) giảm <code>38 → 0</code> vi phạm tải trên <code>288</code> ô mẫu và xem Trước/Sau.</div>
+        </div>
+        <div class="pipe-go">Mở Trạm 5 →</div>
+      </a>
+      <a class="pipe-card" href="tham_dinh_lab.html">
+        <div>
+          <div class="pipe-num">Trạm 6 · Chấm Điểm &amp; Chốt Với AI</div>
+          <div class="pipe-title">🏆 Trạm Thẩm Định &amp; Đối Chiếu</div>
+          <div class="pipe-desc">Chấm <code>Đạt / Cần chỉnh</code> từng tính năng, xem bảng so sánh với bản thật của Claude Acc1 rồi Copy báo cáo gửi AI.</div>
+        </div>
+        <div class="pipe-go">Mở Trạm 6 →</div>
+      </a>
     </div>
   </section>
 
   <section class="grid4" id="labKpis"></section>
 
-  <section class="grid2">
-    <div class="card">
-      <h2>⚙️ Quy Trình 4 Cỗ Máy AI Hoạt Động Trong Lab</h2>
-      <div class="step">
-        <b>1. Parametric Twin (Khung BIM Tham Số 3D)</b>
-        <p>Mỗi ô kệ mang kích thước, giới hạn cân nặng theo tầng, thể tích L và 6 lớp hiển thị bật/tắt (Kệ, Vật tư, Luồng hàng, Tải/Hóa chất, MEP, Lưới tọa độ).</p>
-      </div>
-      <div class="step">
-        <b>2. Auto-Layout (AI Tự Quy Hoạch Từ Đầu)</b>
-        <p>Tự sắp xếp lại toàn bộ kho mẫu theo 3 chế độ: <b>PA1 Tốc độ lấy hàng</b>, <b>PA2 Cân bằng tải &amp; An toàn</b>, hoặc <b>PA3 Gom theo họ vật tư</b>.</p>
-      </div>
-      <div class="step">
-        <b>3. Auto-Adapt (Đổ Dữ Liệu Vào &amp; Tự Fix Cấu Trúc)</b>
-        <p>Giả lập nhập hàng nặng, tăng tốc độ xuất hay phát sinh Buffer → bộ kiểm tải lập tức tìm vi phạm và sinh lệnh Dời ô / Tách tải tối ưu.</p>
-      </div>
-      <div class="step" style="margin-bottom:0">
-        <b>4. Process Autopilot (Tự Sinh Quy Trình + Duyệt Giả Lập)</b>
-        <p>Khi bố trí đổi, quy trình nhập/xuất/5S/tem QR tự cập nhật tương thích kèm nút <b>Duyệt</b> và khung Copy CSV vá tạm.</p>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>🛡️ Luật An Toàn &amp; Dữ Liệu Nền (data_mock)</h2>
-      <div id="constraintsList"></div>
-      <div style="margin-top:10px;padding:10px;border-radius:11px;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.35);font-size:12px;line-height:1.5;color:#ddd6fe">
-        <b>Nguyên tắc bất di bất dịch của Lab:</b><br>
-        • Toàn bộ tên mã (<code>MAU-*</code>), tải trọng và biến động đều là <b>DỮ LIỆU MẪU</b>.<br>
-        • Không chứa tên người thật, đơn giá, PO hay dữ liệu nội bộ.<br>
-        • Không ghi đè bất kỳ tệp nào của kho thật; chỉ để thẩm định kiến trúc trước khi đưa sang nhánh chính.
-      </div>
+  <section class="card" id="constraintsCard">
+    <h2>🛡️ Luật An Toàn &amp; Dữ Liệu Nền (data_mock)</h2>
+    <div id="constraintsList"></div>
+    <div style="margin-top:10px;padding:10px;border-radius:11px;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.35);font-size:12px;line-height:1.5;color:#ddd6fe">
+      <b>Nguyên tắc bất di bất dịch của Lab:</b><br>
+      • Toàn bộ tên mã (<code>MAU-*</code>), tải trọng và biến động đều là <b>DỮ LIỆU MẪU</b>.<br>
+      • Không chứa tên người thật, đơn giá, PO hay dữ liệu nội bộ; đọc CSV ngoài luôn chạy offline 100% và tự lọc cột nhạy cảm.<br>
+      • Không ghi đè bất kỳ tệp nào của kho thật; mọi tính toán kết cấu đều là mô phỏng cần kỹ sư thật + PCCC thẩm định trước thi công.
     </div>
   </section>
 
   <section class="card" id="quickGuideCard" style="display:none">
-    <h2>🧪 TEST NHANH TRONG 30 GIÂY</h2>
+    <h2>🧪 TEST NHANH LUỒNG LIÊN THÔNG TRONG 30 GIÂY</h2>
     <p style="font-size:13px;line-height:1.55;color:#e2e8f0;margin:0">
-      <b>• Điều hành 1 ngày khép kín (<code>trung_tam_dieu_hanh_live.html</code>):</b> Bấm <code>🎬 Chạy 1 Ngày Tự Động</code> để xem Chốt Sổ Động (<code>Chốt + Buffer − Delta</code>), vẽ đường lấy hàng ngắn nhất, báo động chạm <code>MIN</code> &amp; dịch nhanh thước kẹp mm↔Inch.<br>
-      <b>• Phòng Công Trình Sư 4D (<code>kien_truc_su_4d.html</code>):</b> Kéo kích thước xưởng → bấm <code>🎬 Ngắm Tự Động</code> hoặc chạm từng hộp `3D` để soi tải trọng.<br>
-      <b>• Giải đố 15-Puzzle (<code>tai_sap_xep_15_puzzle.html</code>):</b> Chọn <code>🔒 Kịch bản Đổi Chéo</code> → xem AI mượn <code>BUF-01</code> giải kẹt `0` va chạm.<br>
-      <b>• Sa bàn Kho 12 Dãy (<code>bim_kho_lab.html</code>):</b> Bấm <code>🛡️ PA2: An toàn</code> → <code>⚡ Áp dụng thử lên 3D</code> để giảm <code>38 → 0</code> lỗi.
+      <b>Bước 1:</b> Bấm vào <b>🌉 Cầu Thiết Bị Nhà Máy ➔ BOM</b> (<code>cau_thiet_bi_vat_tu.html</code>) → bấm <code>🚀 Nhà Máy Lớn</code> → bấm <b><code>🚀 Gửi BOM Này Sang Phòng Công Trình Sư 4D →</code></b>.<br>
+      <b>Bước 2:</b> Trang <b>📐 Công Trình Sư 4D</b> sẽ tự nhận toàn bộ BOM đó, tự mở rộng kho + hành lang xe nâng + hóa chất và sinh đủ <code>4</code> quy trình SOP tương thích!<br>
+      <b>Bước 3:</b> Qua <b>🛰️ Điều Hành 1 Ngày</b> bấm <code>🎬 Chạy 1 Ngày Tự Động</code> hoặc qua <b>🏆 Trạm Thẩm Định</b> để chốt đánh giá gửi Claude Acc1.
     </p>
   </section>
 </div>

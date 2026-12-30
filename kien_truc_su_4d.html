@@ -231,6 +231,7 @@
     </div>
     <div class="ribbon-actions">
       <a class="btn sm" href="index.html" style="text-decoration:none">← Trang chủ</a>
+      <a class="btn sm" href="cau_thiet_bi_vat_tu.html" style="text-decoration:none;border-color:rgba(167,139,250,0.65);color:#ddd6fe">🌉 Cầu Thiết Bị</a>
       <a class="btn sm" href="trung_tam_dieu_hanh_live.html" style="text-decoration:none;border-color:rgba(52,211,153,0.55);color:#a7f3d0">🛰️ Điều Hành</a>
       <a class="btn sm" href="tai_sap_xep_15_puzzle.html" style="text-decoration:none;border-color:rgba(56,189,248,0.55);color:#bae6fd">🧩 15-Puzzle</a>
       <a class="btn sm" href="bim_kho_lab.html" style="text-decoration:none">🧊 12 Dãy</a>
@@ -1514,8 +1515,37 @@ function bindArchEvents(){
   window.addEventListener("resize", renderArch3D);
 }
 
+function loadBomFromBridgeIfPresent(explicitCsv, autoFixFlag){
+  var bomCsv = explicitCsv || "";
+  var wantFromBom = false, wantAutoFix = !!autoFixFlag;
+  try{
+    if(!bomCsv && typeof window !== "undefined" && window.location && String(window.location.search || "").indexOf("from=bom") >= 0){
+      wantFromBom = true;
+      wantAutoFix = wantAutoFix || String(window.location.search || "").indexOf("autofix=1") >= 0;
+      if(typeof localStorage !== "undefined") bomCsv = localStorage.getItem("KHO_BIM_LAB_BOM_CSV_V1") || "";
+    }
+  } catch(e){}
+  if(!bomCsv && !explicitCsv) return false;
+  if(!bomCsv) return false;
+  var csvEl = typeof document !== "undefined" ? document.getElementById("csvInputBox") : null;
+  if(csvEl) csvEl.value = bomCsv;
+  state.params.label = "Kho Theo BOM Nhà Máy (Cầu AI)";
+  analyzeIngestedCsv(bomCsv, 1);
+  if(wantAutoFix && state.ingestReport && !state.ingestReport.ok){
+    autoFixArchitectureAndProcess();
+  }
+  if(typeof switchRightTab === "function") switchRightTab("ingest");
+  var pNote = typeof document !== "undefined" ? document.getElementById("csvPrivacyNote") : null;
+  if(pNote) pNote.textContent = "🌉 Đã nhận BOM trực tiếp từ Cầu Thiết Bị Nhà Máy (" + state.lots.length + " lô) · Chạy 100% offline.";
+  return true;
+}
+
 if(typeof document !== "undefined" && document.addEventListener){
-  document.addEventListener("DOMContentLoaded", function(){ bindArchEvents(); renderAllArch(); });
+  document.addEventListener("DOMContentLoaded", function(){
+    bindArchEvents();
+    loadBomFromBridgeIfPresent();
+    renderAllArch();
+  });
 }
 
 if(typeof globalThis !== "undefined"){
@@ -1526,6 +1556,7 @@ if(typeof globalThis !== "undefined"){
     applyPreset: applyPreset,
     loadCsvSample: loadCsvSample,
     analyzeIngestedCsv: analyzeIngestedCsv,
+    loadBomFromBridgeIfPresent: loadBomFromBridgeIfPresent,
     autoFixWarehouseForData: autoFixWarehouseForData,
     autoFixArchitectureAndProcess: autoFixArchitectureAndProcess,
     buildSlotPlanCsvText: buildSlotPlanCsvText,

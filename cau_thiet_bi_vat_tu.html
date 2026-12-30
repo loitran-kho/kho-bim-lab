@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Cầu Thiết Bị Nhà Máy ➔ BOM Kho Tự Động · kho-bim-lab (Mô Phỏng)</title>
+<style>
+  :root{
+    --bg:#060911;
+    --panel:rgba(13,20,38,0.93);
+    --card:#0a1224;
+    --line:rgba(56,189,248,0.24);
+    --line2:rgba(148,163,184,0.18);
+    --cyan:#38bdf8;
+    --aqua:#2dd4bf;
+    --green:#34d399;
+    --amber:#fbbf24;
+    --orange:#fb923c;
+    --rose:#fb7185;
+    --violet:#a78bfa;
+    --text:#eef6ff;
+    --muted:#94a3b8;
+  }
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;padding:0;min-height:100vh;
+    background:radial-gradient(circle at 50% 0%,#101f44 0%,var(--bg) 72%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button,input,select,textarea{font-family:inherit;color:inherit}
+  code{background:rgba(56,189,248,0.13);padding:1px 5px;border-radius:5px;font-size:11.5px;color:#bae6fd}
+
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    background:rgba(7,11,22,0.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .warn-strip{
+    background:linear-gradient(90deg,rgba(124,58,237,0.3),rgba(244,63,94,0.26),rgba(124,58,237,0.3));
+    border-bottom:1px solid rgba(167,139,250,0.48);
+    padding:5px 12px;font-size:11.5px;font-weight:700;color:#f5f3ff;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  }
+  .warn-pill{
+    display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;
+    background:rgba(244,63,94,0.32);border:1px solid rgba(251,113,133,0.72);color:#ffe4e6;font-size:10.5px;
+  }
+  .ribbon{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;
+  }
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand-ico{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:18px;
+    background:linear-gradient(135deg,#7c3aed,#0284c7);border:1px solid #ddd6fe;
+  }
+  .brand h1{margin:0;font-size:15px;font-weight:800;color:#f0f9ff}
+  .brand .sub{font-size:11px;color:var(--muted);margin-top:1px}
+  .ribbon-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:6px 10px;border-radius:9px;border:1px solid var(--line);
+    background:#101a32;color:#f1f5f9;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--cyan);background:#16264a}
+  .btn.pri{background:linear-gradient(135deg,#0369a1,#0284c7);border-color:#7dd3fc;color:#fff}
+  .btn.vio{background:linear-gradient(135deg,#5b21b6,#7c3aed);border-color:#ddd6fe;color:#fff}
+  .btn.grn{background:linear-gradient(135deg,#047857,#059669);border-color:#6ee7b7;color:#fff}
+  .btn.amb{background:rgba(180,83,9,0.44);border-color:#fcd34d;color:#fef3c7}
+  .btn.sm{padding:4px 8px;font-size:11px;border-radius:7px}
+
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid transparent}
+  .tag.ok{background:rgba(16,185,129,0.18);border-color:rgba(52,211,153,0.5);color:#a7f3d0}
+  .tag.bad{background:rgba(244,63,94,0.22);border-color:rgba(251,113,133,0.62);color:#fecdd3}
+  .tag.sim{background:rgba(167,139,250,0.18);border-color:rgba(167,139,250,0.55);color:#ddd6fe}
+
+  .wrap{max-width:1480px;margin:0 auto;padding:10px 10px 48px}
+  .layout2{display:grid;grid-template-columns:1.1fr 1.25fr;gap:10px;align-items:start}
+  @media(max-width:980px){.layout2{grid-template-columns:1fr}}
+  @media(max-width:760px){.topbar{position:static}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .panel-title{
+    font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.35px;color:#7dd3fc;
+    display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;
+    padding-bottom:6px;border-bottom:1px solid var(--line2);margin-bottom:9px;
+  }
+
+  .eq-row{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:9px 10px;border-radius:11px;border:1px solid var(--line2);background:#0a1224;margin-bottom:7px;
+  }
+  .eq-info{flex:1 1 200px}
+  .eq-info b{font-size:13px;color:#f8fafc}
+  .eq-info p{margin:3px 0 0;font-size:11.5px;color:#93c5fd;line-height:1.35}
+  .eq-ctrl{display:flex;align-items:center;gap:6px}
+  .qty-box{
+    min-width:34px;text-align:center;font-weight:800;font-size:14px;color:#fde68a;
+    padding:3px 7px;border-radius:7px;background:#070d1c;border:1px solid var(--line);
+  }
+
+  .bridge-svg-wrap{
+    border:1px solid rgba(167,139,250,0.4);border-radius:12px;
+    background:radial-gradient(circle at 50% 45%,#131838,#040711);overflow:hidden;
+  }
+  svg#bridgeSvg{display:block;width:100%;height:auto}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px}
+  @media(max-width:540px){.kpi-grid{grid-template-columns:1fr 1fr}}
+  .kpi{background:#0b1326;border:1px solid var(--line2);border-radius:9px;padding:7px 9px}
+  .kpi .k{font-size:10.5px;color:var(--muted)}
+  .kpi .v{font-size:16px;font-weight:800;margin-top:2px}
+  .kpi .d{font-size:10.5px;color:#93c5fd;margin-top:2px}
+
+  .bom-table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .bom-table th,.bom-table td{padding:6px 6px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+  .bom-table th{color:#7dd3fc;background:rgba(7,13,26,0.92);font-size:11px}
+
+  .shift-bar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+  .sbtn{
+    flex:1;padding:6px 8px;border-radius:9px;border:1px solid var(--line2);background:#0a1224;
+    font-size:11.5px;font-weight:700;cursor:pointer;text-align:center;color:#cbd5e1;
+  }
+  .sbtn.active{background:linear-gradient(135deg,#6d28d9,#0284c7);border-color:#ddd6fe;color:#fff}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="warn-strip">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="warn-pill">⚠️ MÔ PHỎNG – CHỜ DUYỆT</span>
+      <span>CẦU THIẾT BỊ NHÀ MÁY ➔ SINH BOM KHO TỰ ĐỘNG · DỮ LIỆU MẪU (Tách khỏi kho thật loitran-kho/kho)</span>
+    </div>
+    <span id="bridgeTopTag" style="color:#a7f3d0">Đang nối: 0 máy mẫu</span>
+  </div>
+  <div class="ribbon">
+    <div class="brand">
+      <div class="brand-ico">🌉</div>
+      <div>
+        <h1>Cầu Thiết Bị Nhà Máy ➔ Tự Dựng Kho BIM · kho-bim-lab</h1>
+        <div class="sub">Chọn Dây Chuyền Máy Móc ➔ AI Tự Tính BOM Phụ Tùng + MIN/MAX ➔ Gửi Thẳng Sang Phòng 4D Tự Xây Kho</div>
+      </div>
+    </div>
+    <div class="ribbon-actions">
+      <a class="btn sm" href="index.html">← Trang chủ</a>
+      <a class="btn sm" href="kien_truc_su_4d.html">📐 Công Trình Sư 4D</a>
+      <a class="btn sm" href="trung_tam_dieu_hanh_live.html">🛰️ Điều Hành</a>
+      <a class="btn sm" href="tai_sap_xep_15_puzzle.html">🧩 15-Puzzle</a>
+      <a class="btn sm" href="tham_dinh_lab.html" style="border-color:rgba(251,191,36,0.55);color:#fde68a">🏆 Thẩm Định</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="layout2">
+    <!-- LEFT: FACTORY MACHINE GROUPS & SHIFT SELECTOR -->
+    <div>
+      <section class="card">
+        <div class="panel-title">
+          <span>🏭 Bước 1: Khai Báo Máy Móc &amp; Ca Chạy Trong Nhà Máy (Mẫu)</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn sm pri" onclick="applyFactoryPreset('medium')">🏭 Xưởng Vừa</button>
+            <button class="btn sm vio" onclick="applyFactoryPreset('mega')">🚀 Nhà Máy Lớn</button>
+          </div>
+        </div>
+
+        <div class="shift-bar" aria-label="Số ca vận hành mỗi ngày">
+          <button class="sbtn" data-sh="1" onclick="setShifts(1)">🌤️ 1 Ca (8h/ngày)</button>
+          <button class="sbtn active" data-sh="2" onclick="setShifts(2)">⚡ 2 Ca (16h/ngày)</button>
+          <button class="sbtn" data-sh="3" onclick="setShifts(3)">🔥 3 Ca Liên Tục (24h)</button>
+        </div>
+
+        <div id="machineGroupsList"></div>
+      </section>
+
+      <section class="card">
+        <div class="panel-title">
+          <span>🌌 Đồ Hình Cầu Pha Lê: Thiên Hà Thiết Bị ↔ Thiên Hà Vật Tư</span>
+          <span class="tag sim">Tương tác trực tiếp</span>
+        </div>
+        <div class="bridge-svg-wrap">
+          <svg id="bridgeSvg" viewBox="0 0 700 280"></svg>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT: AUTO-GENERATED BOM + SEND TO 4D ARCHITECT -->
+    <div>
+      <section class="card">
+        <div class="panel-title">
+          <span>🧮 Bước 2: BOM Vật Tư Dự Phòng &amp; Sức Chứa Kho Yêu Cầu</span>
+          <span class="tag ok" id="bomReadyTag">Sẵn sàng gửi sang 4D</span>
+        </div>
+
+        <div class="kpi-grid" id="bomKpis"></div>
+
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px">
+          <button class="btn vio" id="btnSendTo4D" onclick="sendBomTo4DArchitect()" style="padding:10px 14px;font-size:13.5px">
+            🚀 Gửi BOM Này Sang Phòng Công Trình Sư 4D &amp; Tự Xây Kho Tương Thích →
+          </button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn sm grn" style="flex:1" onclick="downloadBomCsv()">📥 Tải CSV BOM Mẫu</button>
+            <button class="btn sm pri" style="flex:1" onclick="copyBomCsv()">📋 Copy CSV Dán Cho AI</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;max-height:360px;border:1px solid var(--line2);border-radius:10px">
+          <table class="bom-table">
+            <thead>
+              <tr><th>Mã SKU Mẫu</th><th>Vật Tư Dự Phòng</th><th>Thuộc Nhóm Máy</th><th>Kg/L</th><th>SL / MIN</th></tr>
+            </thead>
+            <tbody id="bomTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== 1. EQUIPMENT GROUPS & REALISTIC BOM COEFFICIENTS (100% SAMPLE DATA) ====== */
+var BRIDGE_STORAGE_KEY = "KHO_BIM_LAB_BOM_CSV_V1";
+
+var MACHINE_GROUPS = [
+  {
+    id:"pack", name:"Cụm Máy Đóng Gói & Dán Nhãn", icon:"📦", count:3, color:"#38bdf8",
+    parts:[
+      {sku:"MAU-VL02", name:"Van điện từ 5/2 (Mẫu)", family:"Khi nen", kg:5, volL:34, baseFreq:8.6, perMachine:3, haz:false},
+      {sku:"MAU-CN03", name:"Co nối nhanh Ø6 R10 (1/8\" Mẫu)", family:"Khi nen", kg:4, volL:28, baseFreq:9.2, perMachine:5, haz:false}
+    ]
+  },
+  {
+    id:"conv", name:"Hệ Băng Tải & Truyền Động", icon:"⚙️", count:4, color:"#fb923c",
+    parts:[
+      {sku:"MAU-DC04", name:"Motor băng tải dự phòng (Mẫu)", family:"Dien/Co", kg:48, volL:115, baseFreq:5.8, perMachine:1, haz:false},
+      {sku:"MAU-BT07", name:"Vòng bi & Dây curoa truyền động (Mẫu)", family:"Co khi", kg:16, volL:55, baseFreq:7.4, perMachine:3, haz:false}
+    ]
+  },
+  {
+    id:"weld", name:"Trạm Hàn & Gia Công Cơ Khí", icon:"⚡", count:2, color:"#fbbf24",
+    parts:[
+      {sku:"MAU-QH01", name:"Que hàn inox KST-308 (Mẫu)", family:"Han/Co khi", kg:32, volL:78, baseFreq:9.5, perMachine:4, haz:false}
+    ]
+  },
+  {
+    id:"plc", name:"Tủ Điện PLC & Cảm Biến Tự Động", icon:"🔌", count:3, color:"#a78bfa",
+    parts:[
+      {sku:"MAU-CB05", name:"Cảm biến tiệm cận & Nguồn 24V (Mẫu)", family:"Dien/Sensor", kg:4, volL:30, baseFreq:8.0, perMachine:4, haz:false}
+    ]
+  },
+  {
+    id:"chem", name:"Hệ Vệ Sinh Đường Ống & Bôi Trơn", icon:"🧪", count:2, color:"#2dd4bf",
+    parts:[
+      {sku:"MAU-HC06", name:"Dung môi & Dầu bôi trơn Can 20L (Mẫu)", family:"Hoa chat", kg:24, volL:88, baseFreq:5.2, perMachine:3, haz:true}
+    ]
+  }
+];
+
+var bridgeState = {
+  shifts: 2,
+  selectedGroupId: "pack",
+  bomItems: []
+};
+
+function computeFactoryBOM(){
+  var shiftMult = bridgeState.shifts === 3 ? 1.5 : (bridgeState.shifts === 2 ? 1.15 : 0.85);
+  var bom = [];
+  var totalMachines = 0, totalLots = 0, totalKg = 0, hazLots = 0;
+
+  MACHINE_GROUPS.forEach(function(g){
+    totalMachines += g.count;
+    if(g.count <= 0) return;
+    g.parts.forEach(function(pt){
+      var lotCount = Math.max(1, Math.round(g.count * pt.perMachine * shiftMult));
+      var minStock = Math.max(2, Math.ceil(lotCount * 0.45));
+      var freq = Math.min(9.9, Math.round((pt.baseFreq + (bridgeState.shifts - 2) * 0.4) * 10) / 10);
+      totalLots += lotCount;
+      totalKg += Math.round(pt.kg * lotCount);
+      if(pt.haz) hazLots += lotCount;
+      bom.push({
+        sku: pt.sku, name: pt.name, groupId: g.id, groupName: g.name, family: pt.family,
+        kg: pt.kg, volL: pt.volL, freq: freq, hazard: pt.haz,
+        lotCount: lotCount, minStock: minStock
+      });
+    });
+  });
+
+  bridgeState.bomItems = bom;
+  return { totalMachines:totalMachines, totalLots:totalLots, totalKg:totalKg, hazLots:hazLots, bom:bom };
+}
+
+/* Generate multi-lot CSV ready for direct ingestion inside kien_truc_su_4d.html */
+function buildFactoryBomCsvText(){
+  var lines = ["SKU,Ten,Nhom,Kg,TheTich_L,TanSuat,HoaChat"];
+  bridgeState.bomItems.forEach(function(b){
+    /* Emit lot rows proportionate to BOM demand so 4D architect sizes racks realistically */
+    var emitRows = Math.max(1, Math.min(45, b.lotCount));
+    for(var r=0; r<emitRows; r++){
+      lines.push([
+        b.sku + "-" + (r+1),
+        '"' + b.name + '"',
+        b.family,
+        b.kg, b.volL, b.freq, b.hazard ? "1" : "0"
+      ].join(","));
+    }
+  });
+  return lines.join("\n");
+}
+
+function changeMachineQty(groupId, delta){
+  for(var i=0;i<MACHINE_GROUPS.length;i++){
+    if(MACHINE_GROUPS[i].id === groupId){
+      MACHINE_GROUPS[i].count = Math.max(0, Math.min(15, MACHINE_GROUPS[i].count + delta));
+      bridgeState.selectedGroupId = groupId;
+      break;
+    }
+  }
+  renderBridgeUI();
+}
+
+function applyFactoryPreset(kind){
+  var map = kind === "mega"
+    ? {pack:10, conv:10, weld:8, plc:8, chem:8}
+    : {pack:3, conv:4, weld:2, plc:3, chem:2};
+  bridgeState.shifts = kind === "mega" ? 3 : 2;
+  MACHINE_GROUPS.forEach(function(g){ g.count = map[g.id]; });
+  renderBridgeUI();
+}
+
+function setShifts(n){
+  bridgeState.shifts = n;
+  renderBridgeUI();
+}
+
+function renderBridgeSvg(summary){
+  var svg = typeof document !== "undefined" ? document.getElementById("bridgeSvg") : null;
+  if(!svg) return;
+  var out = [];
+  out.push('<text x="145" y="24" fill="#ddd6fe" font-size="11.5" font-weight="bold" text-anchor="middle">🌌 THIÊN HÀ THIẾT BỊ (' + summary.totalMachines + ' MÁY)</text>');
+  out.push('<text x="550" y="24" fill="#6ee7b7" font-size="11.5" font-weight="bold" text-anchor="middle">📦 THIÊN HÀ VẬT TƯ (' + summary.totalLots + ' LÔ BOM)</text>');
+
+  /* Center Golden Bridge Spine */
+  out.push('<line x1="255" y1="145" x2="435" y2="145" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6,4"/>');
+  out.push('<circle cx="345" cy="145" r="24" fill="rgba(124,58,237,0.45)" stroke="#fde68a" stroke-width="2"/>');
+  out.push('<text x="345" y="142" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">CẦU AI</text>');
+  out.push('<text x="345" y="155" fill="#fde68a" font-size="9.5" font-weight="bold" text-anchor="middle">' + bridgeState.shifts + ' CA</text>');
+
+  /* Left crystal orbs for Equipment Groups */
+  MACHINE_GROUPS.forEach(function(g, idx){
+    var cy = 58 + idx * 45;
+    var r = 14 + Math.min(8, g.count);
+    var isSel = bridgeState.selectedGroupId === g.id;
+    out.push('<line x1="200" y1="'+cy+'" x2="322" y2="145" stroke="'+g.color+'" stroke-opacity="'+(g.count?0.55:0.12)+'" stroke-width="'+(isSel?2.4:1.2)+'"/>');
+    out.push('<circle cx="135" cy="'+cy+'" r="'+r+'" fill="rgba(15,23,42,0.8)" stroke="'+g.color+'" stroke-width="'+(isSel?2.6:1.4)+'"/>');
+    out.push('<text x="135" y="'+(cy+4)+'" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">'+g.count+'x</text>');
+    out.push('<text x="172" y="'+(cy+4)+'" fill="#e2e8f0" font-size="10.5" font-weight="bold">'+g.name.slice(0,22)+'</text>');
+  });
+
+  /* Right crystal orbs for BOM Material Items */
+  var famColors = {"Khi nen":"#38bdf8","Dien/Co":"#fb923c","Co khi":"#94a3b8","Han/Co khi":"#fbbf24","Dien/Sensor":"#a78bfa","Hoa chat":"#2dd4bf"};
+  summary.bom.slice(0, 7).forEach(function(b, idx){
+    var cy = 48 + idx * 34;
+    var col = famColors[b.family] || "#38bdf8";
+    out.push('<line x1="368" y1="145" x2="480" y2="'+cy+'" stroke="'+col+'" stroke-opacity="0.55" stroke-width="1.3"/>');
+    out.push('<circle cx="496" cy="'+cy+'" r="11" fill="rgba(16,185,129,0.2)" stroke="'+col+'" stroke-width="1.6"/>');
+    out.push('<text x="496" y="'+(cy+3.5)+'" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">'+b.lotCount+'</text>');
+    out.push('<text x="514" y="'+(cy+3.5)+'" fill="#e2e8f0" font-size="10" font-weight="bold">'+b.sku+' ('+b.family+')</text>');
+  });
+
+  svg.innerHTML = out.join("");
+}
+
+function renderBridgeUI(){
+  var sum = computeFactoryBOM();
+  var topEl = document.getElementById("bridgeTopTag");
+  if(topEl) topEl.textContent = "Đang nối: " + sum.totalMachines + " máy mẫu · " + sum.totalLots + " lô BOM (" + bridgeState.shifts + " ca)";
+
+  var sbtns = document.querySelectorAll(".sbtn");
+  for(var i=0;i<sbtns.length;i++){
+    var sh = Number(sbtns[i].getAttribute("data-sh"));
+    sbtns[i].className = "sbtn" + (sh === bridgeState.shifts ? " active" : "");
+  }
+
+  var mEl = document.getElementById("machineGroupsList");
+  if(mEl){
+    mEl.innerHTML = MACHINE_GROUPS.map(function(g){
+      var partNames = g.parts.map(function(p){ return p.sku; }).join(", ");
+      return '<div class="eq-row">' +
+        '<div class="eq-info"><b>' + g.icon + ' ' + g.name + '</b><p>Cấp phụ tùng: <code>' + partNames + '</code></p></div>' +
+        '<div class="eq-ctrl">' +
+          '<button class="btn sm" onclick="changeMachineQty(\'' + g.id + '\',-1)">➖</button>' +
+          '<span class="qty-box">' + g.count + '</span>' +
+          '<button class="btn sm pri" onclick="changeMachineQty(\'' + g.id + '\',1)">➕</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  var kEl = document.getElementById("bomKpis");
+  if(kEl){
+    kEl.innerHTML =
+      '<div class="kpi"><div class="k">Tổng Lô BOM Kho Cần</div><div class="v" style="color:#7dd3fc">' + sum.totalLots + ' lô</div><div class="d">Tính từ ' + sum.totalMachines + ' máy · ' + bridgeState.shifts + ' ca</div></div>' +
+      '<div class="kpi"><div class="k">Tổng Tải Kệ Dự Kiến</div><div class="v" style="color:#fde68a">' + sum.totalKg + ' kg</div><div class="d">Tự động xếp Tầng 1–2 nếu nặng</div></div>' +
+      '<div class="kpi"><div class="k">Lô Hóa Chất Cách Ly</div><div class="v" style="color:#2dd4bf">' + sum.hazLots + ' lô</div><div class="d">Bắt buộc dãy cuối hút gió</div></div>';
+  }
+
+  var tb = document.getElementById("bomTableBody");
+  if(tb){
+    tb.innerHTML = sum.bom.map(function(b){
+      return '<tr>' +
+        '<td><code>' + b.sku + '</code></td>' +
+        '<td><b>' + b.name + '</b>' + (b.hazard ? ' <span class="tag bad">Hóa chất</span>' : '') + '</td>' +
+        '<td style="color:#cbd5e1">' + b.groupName + '</td>' +
+        '<td>' + b.kg + 'kg · ' + b.volL + 'L</td>' +
+        '<td><b style="color:#6ee7b7">' + b.lotCount + ' lô</b> / MIN ' + b.minStock + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  renderBridgeSvg(sum);
+  return sum;
+}
+
+function sendBomTo4DArchitect(){
+  var csvText = buildFactoryBomCsvText();
+  try{
+    if(typeof localStorage !== "undefined") localStorage.setItem(BRIDGE_STORAGE_KEY, csvText);
+  } catch(e){}
+  if(typeof window !== "undefined" && window.location){
+    window.location.href = "kien_truc_su_4d.html?from=bom&autofix=1";
+  }
+}
+
+function downloadBomCsv(){
+  if(typeof Blob === "undefined" || typeof document === "undefined") return;
+  var blob = new Blob(["\uFEFF" + buildFactoryBomCsvText()], {type:"text/csv;charset=utf-8;"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "bom_vat_tu_nha_may_mo_phong.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+}
+function copyBomCsv(){
+  if(typeof navigator !== "undefined" && navigator.clipboard){
+    navigator.clipboard.writeText(buildFactoryBomCsvText());
+  }
+}
+
+renderBridgeUI();
+if(typeof document !== "undefined" && document.addEventListener){
+  document.addEventListener("DOMContentLoaded", renderBridgeUI);
+}
+
+if(typeof globalThis !== "undefined"){
+  globalThis.__BRIDGE_TEST__ = {
+    MACHINE_GROUPS: MACHINE_GROUPS,
+    bridgeState: bridgeState,
+    changeMachineQty: changeMachineQty,
+    applyFactoryPreset: applyFactoryPreset,
+    setShifts: setShifts,
+    computeFactoryBOM: computeFactoryBOM,
+    buildFactoryBomCsvText: buildFactoryBomCsvText,
+    renderBridgeUI: renderBridgeUI
+  };
+}
+</script>
+</body>
+</html>

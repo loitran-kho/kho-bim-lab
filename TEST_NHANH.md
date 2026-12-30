@@ -1,19 +1,20 @@
-# 🧪 TEST NHANH · kho-bim-lab (v5: Điều Hành 1 Ngày Khép Kín + Đường Đi Ngắn Nhất)
+# 🧪 TEST NHANH · kho-bim-lab (v6: Chuỗi 6 Trạm Khép Kín + Cầu Thiết Bị ➔ Kho 4D)
 
 > **Lưu ý:** Toàn bộ số liệu trong Lab đều là **DỮ LIỆU MẪU** gắn nhãn **`MÔ PHỎNG – CHỜ DUYỆT`**, không chạm vào dữ liệu thật ở `loitran-kho/kho`.
 
-## 1. Cách mở các trang live
-- **Trang chủ Lab:** https://loitran-kho.github.io/kho-bim-lab/
-- **Điều Hành 1 Ngày Khép Kín (`MỚI v5`):** https://loitran-kho.github.io/kho-bim-lab/trung_tam_dieu_hanh_live.html
-- **Phòng Công Trình Sư 4D:** https://loitran-kho.github.io/kho-bim-lab/kien_truc_su_4d.html
-- **Động Cơ 15-Puzzle (Buffer Chuyển Tiếp):** https://loitran-kho.github.io/kho-bim-lab/tai_sap_xep_15_puzzle.html
-- **Sa bàn 12 dãy F1–F12:** https://loitran-kho.github.io/kho-bim-lab/bim_kho_lab.html
-- **Trạm Thẩm Định & Copy gửi AI:** https://loitran-kho.github.io/kho-bim-lab/tham_dinh_lab.html
+## 1. Cách mở các trang live (`7` trang HTML · `6` trạm khép kín)
+- **Trang chủ Lab (Bản đồ 6 Trạm):** https://loitran-kho.github.io/kho-bim-lab/
+- **Trạm 1 · Cầu Thiết Bị ➔ Sinh BOM Kho (`MỚI v6`):** https://loitran-kho.github.io/kho-bim-lab/cau_thiet_bi_vat_tu.html
+- **Trạm 2 · Phòng Công Trình Sư 4D (Tự nhận BOM & Auto-Fix):** https://loitran-kho.github.io/kho-bim-lab/kien_truc_su_4d.html
+- **Trạm 3 · Trung Tâm Điều Hành 1 Ngày Khép Kín:** https://loitran-kho.github.io/kho-bim-lab/trung_tam_dieu_hanh_live.html
+- **Trạm 4 · Động Cơ 15-Puzzle (Buffer Chuyển Tiếp):** https://loitran-kho.github.io/kho-bim-lab/tai_sap_xep_15_puzzle.html
+- **Trạm 5 · Sa bàn 12 dãy F1–F12:** https://loitran-kho.github.io/kho-bim-lab/bim_kho_lab.html
+- **Trạm 6 · Trạm Thẩm Định & Copy gửi AI:** https://loitran-kho.github.io/kho-bim-lab/tham_dinh_lab.html
 
-## 2. Ba bước thử Trung Tâm Điều Hành (`trung_tam_dieu_hanh_live.html`)
-1. Bấm **`🎬 Chạy 1 Ngày Tự Động`** (hoặc bấm từng mốc `08:00 → 10:30 → 14:00 → 17:00`) để xem kho vận hành khép kín: nhận `8` vào **Rổ Buffer**, xuất lẻ trừ **Delta**, tự bật **`3 mã chạm MIN`** lúc `14:00` rồi chốt sạch về tem mới lúc `17:00`.
-2. Nhìn trên bản đồ SVG xem **tuyến đường nét đứt màu xanh** tự tìm đường lấy hàng ngắn nhất qua `F1 → F2 → F4 → F8` (`m` tối ưu), thử bấm `📍 Có lấy / ○ Bỏ qua` trên từng thẻ để thấy quãng đường tự cập nhật ngay.
-3. Gõ `9.7` hoặc `13.1` vào **Máy Dịch Thước Kẹp (`mm`)** để kiểm tra dịch sang **`1/8" (Ren 10)`** / **`1/4" (Ren 13)`**, rồi bấm **`📥 Tải CSV`** xuất phiếu dự trù & chốt sổ.
+## 2. Ba bước thử Cầu Thiết Bị ➔ Phòng 4D (`v6`)
+1. Mở **`cau_thiet_bi_vat_tu.html`**, bấm nút **`🏭 Nhà Máy Lớn (Mega)`** (tổng `44` cụm máy · `3` ca làm việc) để thấy quả cầu pha lê SVG, tổng số lô **BOM** + mức **MIN** tự nhảy ngay.
+2. Bấm nút xanh lá **`🚀 Gửi BOM Này Sang Phòng Công Trình Sư 4D & Tự Xây Kho Tương Thích →`**.
+3. Trình duyệt tự chuyển sang `kien_truc_su_4d.html?from=bom&autofix=1`, tự nạp toàn bộ BOM qua `localStorage`, mở rộng kích thước nhà kho 3D tương thích hoàn toàn (`0` ô xung đột) và báo **`🌉 Đã nhận BOM trực tiếp từ Cầu Thiết Bị Nhà Máy`**.
 
 ## 3. Kết quả mong đợi
-- Cả `6` trang HTML chạy sạch `0` lỗi Console trên Desktop `1440px` lẫn iPhone `390px`, luôn giữ nhãn **`⚠️ MÔ PHỎNG – CHỜ DUYỆT`**.
+- Cả `7` trang HTML chạy sạch `0` lỗi Console trên Desktop `1440px` lẫn iPhone `390px`, `0` tràn ngang mobile, luôn giữ nhãn **`⚠️ MÔ PHỎNG – CHỜ DUYỆT`**.
